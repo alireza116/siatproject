@@ -13,7 +13,6 @@ type Props = {
   commentsOnPublic: boolean;
   publicShowGroupName: boolean;
   publicShowAuthorNames: boolean;
-  publicShowAuthorSfuIds: boolean;
 };
 
 export function ClassSettingsForm({
@@ -22,7 +21,6 @@ export function ClassSettingsForm({
   commentsOnPublic,
   publicShowGroupName,
   publicShowAuthorNames,
-  publicShowAuthorSfuIds,
 }: Props) {
   const router = useRouter();
   const [err, setErr] = useState<string | null>(null);
@@ -82,11 +80,7 @@ export function ClassSettingsForm({
           </label>
           <label className="flex cursor-pointer items-start gap-3 text-sm">
             <input type="checkbox" name="publicShowAuthorNames" value="true" defaultChecked={publicShowAuthorNames} className={checkbox} />
-            <span className="font-medium text-foreground">Author names</span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-3 text-sm">
-            <input type="checkbox" name="publicShowAuthorSfuIds" value="true" defaultChecked={publicShowAuthorSfuIds} className={checkbox} />
-            <span className="font-medium text-foreground">Author SFU IDs</span>
+            <span className="font-medium text-foreground">Display names</span>
           </label>
         </fieldset>
       </div>

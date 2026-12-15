@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { formatPublicAuthorsLine } from "@/lib/gallery-authors-display";
 import { EmptyState } from "@/components/page";
 import { Search } from "lucide-react";
 
@@ -17,8 +16,8 @@ export type ClassProjectRow = {
   title: string;
   groupName: string;
   description?: string;
-  authorNames: string[];
-  authorSfuIds: string[];
+  /** Already resolved for the viewer (SFU IDs only for class managers). */
+  authorsLine: string;
   youtubeThumbId?: string;
   visibility: "PUBLIC" | "PRIVATE";
   ratingText: string;
@@ -45,8 +44,7 @@ export function ClassProjectsFilterableList({ classId, showGroupHints, rows }: P
           title: r.title,
           groupName: r.groupName,
           description: r.description,
-          authorNames: r.authorNames,
-          authorSfuIds: r.authorSfuIds,
+          authorNames: [r.authorsLine],
         },
         query,
       ),
@@ -86,10 +84,7 @@ export function ClassProjectsFilterableList({ classId, showGroupHints, rows }: P
       ) : (
         <ul className="flex flex-col gap-6">
           {filtered.map((s) => {
-            const byline = [
-              s.groupName?.trim(),
-              formatPublicAuthorsLine(s.authorNames, s.authorSfuIds, true, true),
-            ]
+            const byline = [s.groupName?.trim(), s.authorsLine]
               .filter((x): x is string => !!x?.length)
               .join(" · ");
             return (

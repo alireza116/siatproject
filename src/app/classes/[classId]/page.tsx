@@ -14,7 +14,7 @@ import { EmptyState, PageContainer, PageHeader, PageSection, Panel } from "@/com
 import { JoinLinkPanel } from "@/components/JoinLinkPanel";
 import { getBaseUrl } from "@/lib/env";
 import { joinPath } from "@/lib/join-link";
-import { formatPublicAuthorsLine } from "@/lib/gallery-authors-display";
+import { authorLinesFor } from "@/lib/identity";
 import { getViewAsUserId } from "@/lib/view-as";
 import { isSubmissionAuthor } from "@/lib/submission-access";
 import { getRatingStatsBySubmissionIds } from "@/lib/feedback";
@@ -76,6 +76,10 @@ export default async function ClassPage({
     submissions.map((s) => s._id)
   );
 
+  // Students only see their own submissions here, but co-authors still get
+  // display names or generated names; SFU IDs are for class managers.
+  const authorLines = await authorLinesFor(submissions, classManager ? "manager" : "member");
+
   const submissionsListBody =
     submissions.length === 0 ? (
       <EmptyState
@@ -90,12 +94,9 @@ export default async function ClassPage({
     ) : (
       <Panel>
         <ul className="divide-y divide-border">
-          {submissions.map((s) => {
+          {submissions.map((s, i) => {
             const r = ratings.get(s._id);
-            const byline = [
-              s.groupName?.trim(),
-              formatPublicAuthorsLine(s.authorNames ?? [], s.authorSfuIds ?? [], true, true),
-            ]
+            const byline = [s.groupName?.trim(), authorLines[i]]
               .filter((x): x is string => !!x?.length)
               .join(" · ");
             return (
@@ -182,7 +183,6 @@ export default async function ClassPage({
               commentsOnPublic={cls.commentsOnPublic}
               publicShowGroupName={cls.publicShowGroupName !== false}
               publicShowAuthorNames={cls.publicShowAuthorNames !== false}
-              publicShowAuthorSfuIds={cls.publicShowAuthorSfuIds !== false}
             />
           </PageSection>
 

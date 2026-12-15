@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getUserById } from "@/lib/firestore/users";
-import { appDisplayLabel } from "@/lib/display-name";
+import { pseudonym } from "@/lib/identity";
 import { DisplayNameForm } from "./display-name-form";
 import { PageContainer, PageHeader, PageSection, Panel } from "@/components/page";
 
@@ -13,11 +13,9 @@ export default async function AccountPage() {
 
   const user = await getUserById(session.user.id);
   const displayName = user?.displayName?.trim() ?? "";
-  const preview = appDisplayLabel({
-    displayName: user?.displayName,
-    sfuId: user?.sfuId ?? session.user.sfuId,
-    name: user?.name,
-  });
+  // What classmates and gallery visitors see: the display name, or a generated name.
+  const generated = pseudonym(user?.sfuId ?? session.user.sfuId ?? session.user.id);
+  const preview = displayName || generated;
 
   return (
     <PageContainer width="narrow">
@@ -42,13 +40,14 @@ export default async function AccountPage() {
                 Shown as
               </dt>
               <dd className="text-sm font-medium text-foreground">{preview}</dd>
+              {!displayName && <dd className="text-xs text-muted-foreground">Generated name</dd>}
             </div>
           </dl>
         </Panel>
       </PageSection>
 
       <PageSection title="Display name">
-        <DisplayNameForm initialDisplayName={displayName} sfuId={session.user.sfuId} />
+        <DisplayNameForm initialDisplayName={displayName} />
       </PageSection>
     </PageContainer>
   );

@@ -22,7 +22,8 @@ export async function updateClassSettingsAction(formData: FormData) {
   const commentsOnPublic = formData.get("commentsOnPublic") === "true";
   const publicShowGroupName = formData.get("publicShowGroupName") === "true";
   const publicShowAuthorNames = formData.get("publicShowAuthorNames") === "true";
-  const publicShowAuthorSfuIds = formData.get("publicShowAuthorSfuIds") === "true";
+  // SFU IDs are never shown publicly any more; the stored flag is kept off.
+  const publicShowAuthorSfuIds = false;
 
   const cls = await getClassById(classId);
   if (!cls) return { ok: false as const, error: "Not found" };

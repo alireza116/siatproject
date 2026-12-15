@@ -4,7 +4,6 @@ export type ProjectSearchFields = {
   groupName: string;
   description?: string;
   authorNames?: string[];
-  authorSfuIds?: string[];
 };
 
 export function buildProjectSearchHaystack(f: ProjectSearchFields): string {
@@ -13,7 +12,6 @@ export function buildProjectSearchHaystack(f: ProjectSearchFields): string {
     f.groupName,
     f.description ?? "",
     ...(f.authorNames ?? []),
-    ...(f.authorSfuIds ?? []),
   ]
     .join("\n")
     .toLowerCase();

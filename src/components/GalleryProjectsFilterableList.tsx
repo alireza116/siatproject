@@ -8,15 +8,14 @@ import { projectMatchesSearchFields } from "@/lib/project-search";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatPublicAuthorsLine } from "@/lib/gallery-authors-display";
 
 export type GalleryProjectRow = {
   _id: string;
   title: string;
   groupName: string;
   description?: string;
-  authorNames: string[];
-  authorSfuIds: string[];
+  /** Resolved on the server for public viewing; never contains SFU IDs. */
+  authorsLine: string;
   firstYoutubeId?: string;
   createdAtIso: string;
   ratingText: string;
@@ -28,7 +27,7 @@ type Props = {
   galleryBasePath?: string;
   cls: Pick<
     LeanClassFull,
-    "publicShowGroupName" | "publicShowAuthorNames" | "publicShowAuthorSfuIds"
+    "publicShowGroupName"
   >;
   rows: GalleryProjectRow[];
 };
@@ -48,8 +47,7 @@ export function GalleryProjectsFilterableList({
           title: r.title,
           groupName: r.groupName,
           description: r.description,
-          authorNames: r.authorNames,
-          authorSfuIds: r.authorSfuIds,
+          authorNames: [r.authorsLine],
         },
         query,
       ),
@@ -85,12 +83,7 @@ export function GalleryProjectsFilterableList({
           {filtered.map((s) => {
             const groupName =
               cls.publicShowGroupName !== false ? s.groupName?.trim() : undefined;
-            const authorsLine = formatPublicAuthorsLine(
-              s.authorNames,
-              s.authorSfuIds,
-              cls.publicShowAuthorNames !== false,
-              cls.publicShowAuthorSfuIds !== false,
-            );
+            const authorsLine = s.authorsLine;
             return (
               <li key={s._id} className="min-w-0">
                 <Link

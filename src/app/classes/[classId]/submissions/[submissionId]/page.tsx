@@ -28,8 +28,7 @@ import { EmptyState, PageContainer, PageHeader, PageSection } from "@/components
 import { ArrowLeft } from "lucide-react";
 import { getViewAsUserId } from "@/lib/view-as";
 import { getCommentVoteSummary, getRatingStatsForSubmission } from "@/lib/feedback";
-import { appDisplayLabelFromRecord } from "@/lib/display-name";
-import { formatPublicAuthorsLine } from "@/lib/gallery-authors-display";
+import { authorLinesFor, personLabelFromUser, type Audience } from "@/lib/identity";
 
 export default async function SubmissionDetailPage({
   params,
@@ -118,6 +117,10 @@ export default async function SubmissionDetailPage({
   );
   const projectText = (sub.projectUrls ?? []).join("\n");
 
+  // SFU IDs are shown to class managers only; classmates see display names or generated names.
+  const audience: Audience = classManager ? "manager" : "member";
+  const [authorsLine] = await authorLinesFor([sub], audience);
+
   const commentRows = comments.map((c) => {
     const u = userMap.get(c.userId);
     return {
@@ -128,14 +131,11 @@ export default async function SubmissionDetailPage({
       upvotes: voteSummary.get(c._id)?.upvotes ?? 0,
       downvotes: voteSummary.get(c._id)?.downvotes ?? 0,
       userVote: voteSummary.get(c._id)?.userVote ?? 0,
-      userLabel: u ? appDisplayLabelFromRecord(u) : "User",
+      userLabel: u ? personLabelFromUser(u, audience) : "Anonymous",
     };
   });
 
-  const byline = [
-    sub.groupName?.trim(),
-    formatPublicAuthorsLine(sub.authorNames ?? [], sub.authorSfuIds ?? [], true, true),
-  ]
+  const byline = [sub.groupName?.trim(), authorsLine]
     .filter((x): x is string => !!x?.length)
     .join(" · ");
 
@@ -204,9 +204,10 @@ export default async function SubmissionDetailPage({
               description: sub.description,
               projectUrls: projectText,
               youtubeUrls: ytLines.join("\n"),
-              coauthorSfuIds: (sub.authorSfuIds ?? [])
-                .filter((id) => id !== session.user.sfuId)
-                .join("\n"),
+              // Only sent to people who can edit (authors / managers): never to other classmates.
+              coauthorSfuIds: canEditContent
+                ? (sub.authorSfuIds ?? []).filter((id) => id !== session.user.sfuId).join("\n")
+                : "",
               visibility: sub.visibility ?? cls.defaultVisibility,
               commentsEnabled: sub.commentsEnabled ?? cls.commentsOnPublic,
             }}

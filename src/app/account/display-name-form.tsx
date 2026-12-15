@@ -10,10 +10,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type Props = {
   initialDisplayName: string;
-  sfuId?: string | null;
 };
 
-export function DisplayNameForm({ initialDisplayName, sfuId }: Props) {
+export function DisplayNameForm({ initialDisplayName }: Props) {
   const router = useRouter();
   const [value, setValue] = useState(initialDisplayName);
   const [err, setErr] = useState<string | null>(null);
@@ -41,14 +40,14 @@ export function DisplayNameForm({ initialDisplayName, sfuId }: Props) {
         label="Display name"
         htmlFor="displayName"
         optional
-        hint="Leave empty to show your SFU ID."
+        hint="Leave empty to use your generated name."
       >
         <Input
           id="displayName"
           name="displayName"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder={sfuId ? `Shown instead of ${sfuId} across the app` : "How you want to appear in the app"}
+          placeholder="How you want to appear"
           maxLength={80}
           autoComplete="nickname"
         />

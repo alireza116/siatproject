@@ -10,7 +10,7 @@ import type { CommentRow } from "@/components/CommentsBlock";
 import { isClassInstructor } from "@/lib/class-access";
 import { effectiveCommentsOnPublic, effectiveVisibility } from "@/lib/visibility";
 import { getCommentVoteSummary, getRatingStatsForSubmission } from "@/lib/feedback";
-import { appDisplayLabelFromRecord } from "@/lib/display-name";
+import { authorLinesFor, personLabelFromUser } from "@/lib/identity";
 import type { LeanComment } from "@/lib/types/lean";
 
 export type PublicSubmissionPagePayload = {
@@ -18,6 +18,8 @@ export type PublicSubmissionPagePayload = {
   submissionId: string;
   data: { submission: LeanSubmissionFull; class: LeanClassFull };
   commentRows: CommentRow[];
+  /** Authors as visitors may see them: display names (if the class allows) or generated names. */
+  authorsLine: string;
   hasOwnComment: boolean;
   vis: ReturnType<typeof effectiveVisibility>;
   commentsOk: boolean;
@@ -68,6 +70,10 @@ export async function loadPublicSubmissionPageData(
   const prevNavSub = navIndex > 0 ? allPublicSubs[navIndex - 1]! : null;
   const nextNavSub = navIndex < allPublicSubs.length - 1 ? allPublicSubs[navIndex + 1]! : null;
 
+  // Public pages never show SFU IDs, whoever is looking.
+  const publicNames = { showDisplayNames: cls.publicShowAuthorNames !== false };
+  const [authorsLine] = await authorLinesFor([sub], "public", publicNames);
+
   const commentRows: CommentRow[] = comments.map((c) => {
     const u = userMap.get(c.userId);
     return {
@@ -78,7 +84,7 @@ export async function loadPublicSubmissionPageData(
       upvotes: voteSummary.get(c._id)?.upvotes ?? 0,
       downvotes: voteSummary.get(c._id)?.downvotes ?? 0,
       userVote: (voteSummary.get(c._id)?.userVote ?? 0) as -1 | 0 | 1,
-      userLabel: u ? appDisplayLabelFromRecord(u) : "User",
+      userLabel: u ? personLabelFromUser(u, "public", publicNames) : "Anonymous",
     };
   });
 
@@ -87,6 +93,7 @@ export async function loadPublicSubmissionPageData(
     submissionId,
     data,
     commentRows,
+    authorsLine: authorsLine ?? "",
     hasOwnComment,
     vis,
     commentsOk,

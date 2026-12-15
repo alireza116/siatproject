@@ -13,7 +13,7 @@ import { Plus } from "lucide-react";
 import { getRatingStatsBySubmissionIds } from "@/lib/feedback";
 import { getGroupReviewsForSubmissions } from "@/lib/group-reviews";
 import { listUsersByIds } from "@/lib/firestore/users";
-import { appDisplayLabelFromRecord } from "@/lib/display-name";
+import { authorLinesFor, personLabelFromUser } from "@/lib/identity";
 import { ClassProjectsFilterableList } from "@/components/ClassProjectsFilterableList";
 
 export default async function ClassProjectsPage({
@@ -74,7 +74,7 @@ export default async function ClassProjectsPage({
 
   // Figure out the current user's group for this class: the union of
   // authorUserIds across any submission they're on. We also build a lookup
-  // from userId to a friendly label (sfuId when known) so we can show names.
+  // from userId to a display name or generated name (never an SFU ID).
   const mySubmissionIds = new Set<string>();
   const groupUserIds = new Set<string>();
   const groupLabelById = new Map<string, string>();
@@ -90,13 +90,16 @@ export default async function ClassProjectsPage({
     if (groupUserIds.size > 0) {
       const groupUsers = await listUsersByIds([...groupUserIds]);
       for (const u of groupUsers) {
-        groupLabelById.set(u.id, appDisplayLabelFromRecord(u));
+        groupLabelById.set(u.id, personLabelFromUser(u, "member"));
       }
       for (const uid of groupUserIds) {
         if (!groupLabelById.has(uid)) groupLabelById.set(uid, "member");
       }
     }
   }
+
+  // SFU IDs only for class managers; classmates see display names or generated names.
+  const authorLines = await authorLinesFor(submissions, classManager ? "manager" : "member");
 
   const groupMemberCount = groupUserIds.size;
   const reviewableSubmissionIds = submissions
@@ -171,7 +174,7 @@ export default async function ClassProjectsPage({
           <ClassProjectsFilterableList
             classId={classId}
             showGroupHints={showGroupHints}
-            rows={submissions.map((s) => {
+            rows={submissions.map((s, i) => {
               const vis = effectiveVisibility(s, cls);
               const r = ratings.get(s._id);
               const ratingText =
@@ -194,8 +197,7 @@ export default async function ClassProjectsPage({
                 title: s.title,
                 groupName: s.groupName,
                 description: s.description,
-                authorNames: s.authorNames ?? [],
-                authorSfuIds: s.authorSfuIds ?? [],
+                authorsLine: authorLines[i] ?? "",
                 youtubeThumbId: s.youtubeVideoIds?.[0],
                 visibility: vis,
                 ratingText,

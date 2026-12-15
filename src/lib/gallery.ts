@@ -6,15 +6,21 @@ import {
   type SubmissionRecord,
 } from "@/lib/firestore/submissions";
 import { effectiveVisibility } from "@/lib/visibility";
+import { authorLinesFor } from "@/lib/identity";
 import type { LeanClassFull, LeanSubmissionFull } from "@/lib/types/lean";
 
+/**
+ * Safe to hand to the browser: no SFU IDs, and fields the class hides from the
+ * public gallery are blanked here rather than hidden in the UI.
+ */
 export type PublicSubmissionListItem = {
   _id: string;
   title: string;
+  /** Empty when the class hides group names publicly. */
   groupName: string;
   description?: string;
-  authorNames: string[];
-  authorSfuIds: string[];
+  /** Display names (if the class allows) or generated names. */
+  authorsLine: string;
   classTitle: string;
   firstYoutubeId?: string;
   createdAt: Date;
@@ -106,17 +112,18 @@ export async function listPublicSubmissionsForClass(
   if (!clsRaw) return [];
   const cls = toLeanClass(clsRaw);
 
-  const subs = await listSubmissionsByClass(classId);
-  return subs
+  const subs = (await listSubmissionsByClass(classId))
     .map((s) => toLeanFull(s))
-    .filter((s) => submissionIsPublic(s, cls))
-    .map((s) => ({
+    .filter((s) => submissionIsPublic(s, cls));
+  const authorLines = await authorLinesFor(subs, "public", {
+    showDisplayNames: cls.publicShowAuthorNames !== false,
+  });
+  return subs.map((s, i) => ({
       _id: s._id,
       title: s.title,
-      groupName: s.groupName,
+      groupName: cls.publicShowGroupName !== false ? s.groupName : "",
       description: s.description,
-      authorNames: s.authorNames ?? [],
-      authorSfuIds: s.authorSfuIds ?? [],
+      authorsLine: authorLines[i] ?? "",
       classTitle: cls.title,
       firstYoutubeId: s.youtubeVideoIds?.[0],
       createdAt: s.createdAt,

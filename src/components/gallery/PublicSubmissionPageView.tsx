@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { PageContainer, PageHeader, PageSection } from "@/components/page";
 import { cn } from "@/lib/utils";
 import type { PublicSubmissionPagePayload } from "@/lib/gallery-public-submission-page";
-import { formatPublicAuthorsLine } from "@/lib/gallery-authors-display";
 
 type Props = {
   payload: PublicSubmissionPagePayload;
@@ -28,6 +27,7 @@ export function PublicSubmissionPageView({
     submissionId,
     data,
     commentRows,
+    authorsLine,
     hasOwnComment,
     vis,
     commentsOk,
@@ -44,12 +44,6 @@ export function PublicSubmissionPageView({
   const isEmbed = galleryBasePath.startsWith("/embed");
 
   const groupName = cls.publicShowGroupName !== false ? sub.groupName?.trim() : undefined;
-  const authorsLine = formatPublicAuthorsLine(
-    sub.authorNames ?? [],
-    sub.authorSfuIds ?? [],
-    cls.publicShowAuthorNames !== false,
-    cls.publicShowAuthorSfuIds !== false,
-  );
   const byline = [groupName, authorsLine].filter((x): x is string => !!x).join(" · ");
 
   const hasDescription = !!sub.description;

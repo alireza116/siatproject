@@ -42,8 +42,6 @@ export default async function EmbedClassGalleryPage({
             galleryBasePath="/embed/gallery"
             cls={{
               publicShowGroupName: cls.publicShowGroupName,
-              publicShowAuthorNames: cls.publicShowAuthorNames,
-              publicShowAuthorSfuIds: cls.publicShowAuthorSfuIds,
             }}
             rows={items.map((s) => {
               const r = ratings.get(s._id);
@@ -56,8 +54,7 @@ export default async function EmbedClassGalleryPage({
                 title: s.title,
                 groupName: s.groupName,
                 description: s.description,
-                authorNames: s.authorNames,
-                authorSfuIds: s.authorSfuIds,
+                authorsLine: s.authorsLine,
                 firstYoutubeId: s.firstYoutubeId,
                 createdAtIso: s.createdAt.toISOString(),
                 ratingText,

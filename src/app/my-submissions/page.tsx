@@ -9,7 +9,7 @@ import type { LeanClassFull, LeanSubmissionFull } from "@/lib/types/lean";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getRatingStatsBySubmissionIds } from "@/lib/feedback";
-import { formatPublicAuthorsLine } from "@/lib/gallery-authors-display";
+import { authorLinesFor } from "@/lib/identity";
 import { EmptyState, PageContainer, PageHeader, Panel } from "@/components/page";
 import { ChevronRight } from "lucide-react";
 
@@ -37,6 +37,7 @@ export default async function MySubmissionsPage() {
     })
     .filter((r): r is { s: LeanSubmissionFull; cls: LeanClassFull } => r !== null);
   const ratings = await getRatingStatsBySubmissionIds(rows.map((r) => r.s._id));
+  const authorLines = await authorLinesFor(rows.map((r) => r.s), "member");
 
   return (
     <PageContainer>
@@ -59,13 +60,10 @@ export default async function MySubmissionsPage() {
       ) : (
         <Panel>
           <ul className="divide-y divide-border">
-            {rows.map(({ s, cls }) => {
+            {rows.map(({ s, cls }, i) => {
               const vis = effectiveVisibility(s, cls);
               const classId = s.classId;
-              const byline = [
-                s.groupName?.trim(),
-                formatPublicAuthorsLine(s.authorNames ?? [], s.authorSfuIds ?? [], true, true),
-              ]
+              const byline = [s.groupName?.trim(), authorLines[i]]
                 .filter((x): x is string => !!x?.length)
                 .join(" · ");
               const r = ratings.get(s._id);
