@@ -1,17 +1,22 @@
-import Link from "next/link";
 import { auth } from "@/auth";
-import { SiteHeaderNav } from "@/components/SiteHeaderNav";
+import { SiteNav } from "@/components/SiteNav";
+import { appDisplayLabel } from "@/lib/display-name";
 
+/** Server half of the site chrome: reads the session, hands plain data to SiteNav. */
 export async function SiteHeader() {
   const session = await auth();
+  const user = session?.user;
+  const signedIn = !!user?.id;
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="text-sm font-semibold tracking-tight text-foreground">
-          SFU Project Hub
-        </Link>
-        <SiteHeaderNav signedIn={!!session} />
-      </div>
-    </header>
+    <SiteNav
+      signedIn={signedIn}
+      isAdmin={user?.role === "GLOBAL_ADMIN"}
+      userLabel={
+        signedIn
+          ? appDisplayLabel({ displayName: user?.displayName, sfuId: user?.sfuId, name: user?.name })
+          : null
+      }
+    />
   );
 }

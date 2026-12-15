@@ -1,9 +1,7 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { auth } from "@/auth";
 import { CreateClassForm } from "./create-class-form";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { PageContainer, PageHeader } from "@/components/page";
 
 export default async function NewClassPage() {
   const session = await auth();
@@ -18,18 +16,12 @@ export default async function NewClassPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-10">
-      <Link
-        href="/dashboard"
-        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2 mb-2 text-muted-foreground")}
-      >
-        ← Dashboard
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Create a class</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Students join with the generated code after you create the class.
-      </p>
+    <PageContainer width="narrow">
+      <PageHeader
+        back={{ href: "/dashboard", label: "Dashboard" }}
+        title="New class"
+      />
       <CreateClassForm />
-    </div>
+    </PageContainer>
   );
 }

@@ -32,11 +32,10 @@ export function SeedControls({ demoExists }: Props) {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-3">
         {!demoExists && (
           <Button
-            size="sm"
             disabled={pending}
             onClick={() => run(seedDemoDataAction)}
           >
@@ -45,7 +44,6 @@ export function SeedControls({ demoExists }: Props) {
         )}
         {demoExists && (
           <Button
-            size="sm"
             variant="destructive"
             disabled={pending}
             onClick={() => {

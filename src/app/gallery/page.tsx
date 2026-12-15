@@ -1,49 +1,59 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { listClassesWithPublicSubmissions } from "@/lib/gallery";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState, PageContainer, PageHeader, PageSection, Panel } from "@/components/page";
 
 export const dynamic = "force-dynamic";
-import { Badge } from "@/components/ui/badge";
 
 export default async function GalleryPage() {
   const classes = await listClassesWithPublicSubmissions();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight">Gallery</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Browse public project submissions by class.
-      </p>
+    <PageContainer>
+      <PageHeader
+        title="Gallery"
+      />
 
-      <div className="mt-8 overflow-hidden rounded-xl border border-border bg-card">
+      <PageSection
+        first
+        title="Classes"
+      >
         {classes.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-            Nothing public yet.
-          </p>
+          <EmptyState title="Nothing public yet" />
         ) : (
-          <ul className="divide-y divide-border">
-            {classes.map((c) => (
-              <li key={c._id}>
-                <Link
-                  href={`/gallery/${c._id}`}
-                  className="flex items-center justify-between gap-4 px-4 py-4 transition-colors hover:bg-muted/50"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-foreground">{c.title}</p>
-                    {c.description && (
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {c.description}
+          <Panel>
+            <ul className="divide-y divide-border">
+              {classes.map((c) => (
+                <li key={c._id}>
+                  <Link
+                    href={`/gallery/${c._id}`}
+                    className="group flex items-center justify-between gap-6 px-5 py-5 transition-colors hover:bg-surface-subtle"
+                  >
+                    <div className="min-w-0 space-y-1.5">
+                      <p className="font-heading text-[1.02rem] font-semibold text-foreground group-hover:text-link">
+                        {c.title}
                       </p>
-                    )}
-                  </div>
-                  <Badge variant="outline" className="shrink-0 text-xs">
-                    {c.publicCount} {c.publicCount === 1 ? "project" : "projects"}
-                  </Badge>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                      {c.description && (
+                        <p className="truncate text-sm text-muted-foreground">{c.description}</p>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-4">
+                      <Badge variant="outline" className="tabular-nums">
+                        {c.publicCount} {c.publicCount === 1 ? "project" : "projects"}
+                      </Badge>
+                      <ChevronRight
+                        className="size-4 text-faint-foreground group-hover:text-foreground"
+                        aria-hidden
+                      />
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         )}
-      </div>
-    </div>
+      </PageSection>
+    </PageContainer>
   );
 }

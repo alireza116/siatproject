@@ -24,7 +24,8 @@ import { DeleteSubmissionButton } from "@/components/DeleteSubmissionButton";
 import { ProjectNav } from "@/components/ProjectNav";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { EmptyState, PageContainer, PageHeader, PageSection } from "@/components/page";
+import { ArrowLeft } from "lucide-react";
 import { getViewAsUserId } from "@/lib/view-as";
 import { getCommentVoteSummary, getRatingStatsForSubmission } from "@/lib/feedback";
 import { appDisplayLabelFromRecord } from "@/lib/display-name";
@@ -56,15 +57,16 @@ export default async function SubmissionDetailPage({
   });
   if (!enrolled) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <p className="text-muted-foreground">You are not enrolled in this class.</p>
-        <Link
-          href="/dashboard"
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-4")}
-        >
-          Dashboard
-        </Link>
-      </div>
+      <PageContainer width="narrow">
+        <EmptyState
+          title="You are not enrolled in this class."
+          action={
+            <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
+              Dashboard
+            </Link>
+          }
+        />
+      </PageContainer>
     );
   }
 
@@ -130,26 +132,26 @@ export default async function SubmissionDetailPage({
     };
   });
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <header className="mb-10 space-y-8">
-        <div>
-          <Link
-            href={`/classes/${classId}`}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "-ml-2 inline-flex w-fit max-w-full gap-2 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-            )}
-            aria-label={`Back to ${cls.title}`}
-          >
-            <span aria-hidden className="shrink-0">
-              ←
-            </span>
-            <span className="truncate">{cls.title}</span>
-          </Link>
-        </div>
+  const byline = [
+    sub.groupName?.trim(),
+    formatPublicAuthorsLine(sub.authorNames ?? [], sub.authorSfuIds ?? [], true, true),
+  ]
+    .filter((x): x is string => !!x?.length)
+    .join(" · ");
 
-        {visibleSubsForNav.length > 1 && (
+  return (
+    <PageContainer width="wide">
+      <Link
+        href={`/classes/${classId}`}
+        className="mb-6 inline-flex max-w-full items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        aria-label={`Back to ${cls.title}`}
+      >
+        <ArrowLeft className="size-3.5 shrink-0" aria-hidden />
+        <span className="truncate">{cls.title}</span>
+      </Link>
+
+      {visibleSubsForNav.length > 1 && (
+        <div className="mb-10">
           <ProjectNav
             prev={
               prevNavSub
@@ -170,47 +172,23 @@ export default async function SubmissionDetailPage({
             current={navIndex + 1}
             total={visibleSubsForNav.length}
           />
-        )}
-      </header>
+        </div>
+      )}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{sub.title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {[
-              sub.groupName?.trim(),
-              formatPublicAuthorsLine(
-                sub.authorNames ?? [],
-                sub.authorSfuIds ?? [],
-                true,
-                true,
-              ),
-            ]
-              .filter((x) => x && x.length > 0)
-              .join(" · ")}
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <Badge variant={vis === "PUBLIC" ? "secondary" : "outline"} className="text-[10px]">
+      <PageHeader
+        title={sub.title}
+        lead={byline || undefined}
+        meta={
+          <>
+            <Badge variant={vis === "PUBLIC" ? "secondary" : "outline"}>
               {vis === "PUBLIC" ? "Public" : "Class only"}
             </Badge>
-            {vis === "PUBLIC" && (
-              <span className="text-xs text-muted-foreground">
-                Comments: {commentsOk ? "on" : "off"}
-              </span>
-            )}
-          </div>
-        </div>
-        {canDeleteSubmission && (
-          <DeleteSubmissionButton
-            submissionId={submissionId}
-            classId={classId}
-            action={deleteSubmissionAction}
-          />
-        )}
-      </div>
+            {vis === "PUBLIC" && <span className="text-xs">Comments: {commentsOk ? "on" : "off"}</span>}
+          </>
+        }
+      />
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_380px]">
-
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_380px] lg:gap-12">
         <div className="min-w-0">
           <SubmissionViewOrEdit
             classId={classId}
@@ -240,7 +218,7 @@ export default async function SubmissionDetailPage({
         </div>
 
         <aside className="lg:sticky lg:top-[4.5rem] lg:self-start">
-          <div className="lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:rounded-xl lg:border lg:border-border lg:bg-card lg:px-5 lg:py-5">
+          <div className="border-t border-border pt-8 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:border lg:border-border lg:bg-card lg:p-6">
             <CommentsBlock
               submissionId={submissionId}
               comments={commentRows}
@@ -255,8 +233,24 @@ export default async function SubmissionDetailPage({
             />
           </div>
         </aside>
-
       </div>
-    </div>
+
+      {canDeleteSubmission && (
+        <PageSection
+          id="danger-zone"
+          title="Danger zone"
+          description="This cannot be undone."
+        >
+          <div className="flex flex-col gap-4 border border-destructive-border bg-destructive-soft px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <p className="text-sm text-foreground">Delete &ldquo;{sub.title}&rdquo;</p>
+            <DeleteSubmissionButton
+              submissionId={submissionId}
+              classId={classId}
+              action={deleteSubmissionAction}
+            />
+          </div>
+        </PageSection>
+      )}
+    </PageContainer>
   );
 }

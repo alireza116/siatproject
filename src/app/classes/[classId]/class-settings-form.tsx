@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { updateClassSettingsAction } from "@/app/actions/class-settings";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FormActions } from "@/components/page";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type Props = {
@@ -27,104 +27,82 @@ export function ClassSettingsForm({
   const router = useRouter();
   const [err, setErr] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const checkbox = "mt-0.5 size-4 shrink-0 border-input accent-[var(--primary)]";
 
   return (
-    <div>
-      <h2 className="text-base font-semibold">Class settings</h2>
-      <form
-        className="mt-4 space-y-6"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setPending(true);
-          setErr(null);
-          const fd = new FormData(e.currentTarget);
-          const r = await updateClassSettingsAction(fd);
-          setPending(false);
-          if (!r.ok) {
-            setErr(r.error);
-            return;
-          }
-          router.refresh();
-        }}
-      >
-        <input type="hidden" name="classId" value={classId} />
+    <form
+      className="space-y-10"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setPending(true);
+        setErr(null);
+        setSaved(false);
+        const fd = new FormData(e.currentTarget);
+        const r = await updateClassSettingsAction(fd);
+        setPending(false);
+        if (!r.ok) {
+          setErr(r.error);
+          return;
+        }
+        setSaved(true);
+        router.refresh();
+      }}
+    >
+      <input type="hidden" name="classId" value={classId} />
 
-        <div className="space-y-2">
-          <Label htmlFor="defaultVisibility">Default visibility for new submissions</Label>
-          <select
-            id="defaultVisibility"
-            name="defaultVisibility"
-            defaultValue={defaultVisibility}
-            className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="PRIVATE">Private (class only)</option>
-            <option value="PUBLIC">Public (gallery)</option>
-          </select>
-        </div>
-
-        <div className="space-y-3">
-          <label className="flex cursor-pointer items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              name="commentsOnPublic"
-              value="true"
-              defaultChecked={commentsOnPublic}
-              className="h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>Allow comments on public submissions</span>
+      <div className="grid gap-10 md:grid-cols-2">
+        <div className="space-y-7">
+          <p className="text-xs font-semibold tracking-[0.08em] text-faint-foreground uppercase">New submissions</p>
+          <Field label="Default visibility" htmlFor="defaultVisibility">
+            <select
+              id="defaultVisibility"
+              name="defaultVisibility"
+              defaultValue={defaultVisibility}
+              className="h-9 w-full border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <option value="PRIVATE">Private (class only)</option>
+              <option value="PUBLIC">Public (gallery)</option>
+            </select>
+          </Field>
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" name="commentsOnPublic" value="true" defaultChecked={commentsOnPublic} className={checkbox} />
+            <span className="font-medium text-foreground">Allow comments on public submissions</span>
           </label>
         </div>
 
-        <fieldset className="space-y-3 rounded-xl border border-border bg-card/50 px-4 py-3">
-          <legend className="px-1 text-sm font-medium text-foreground">
-            Public gallery display
+        <fieldset className="space-y-5">
+          <legend className="mb-7 text-xs font-semibold tracking-[0.08em] text-faint-foreground uppercase">
+            Public gallery shows
           </legend>
-          <p className="text-xs text-muted-foreground">
-            Controls what outside visitors see on public gallery pages. These settings do not
-            affect the in-class project view.
-          </p>
-          <label className="flex cursor-pointer items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              name="publicShowGroupName"
-              value="true"
-              defaultChecked={publicShowGroupName}
-              className="h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>Show group name</span>
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" name="publicShowGroupName" value="true" defaultChecked={publicShowGroupName} className={checkbox} />
+            <span className="font-medium text-foreground">Group name</span>
           </label>
-          <label className="flex cursor-pointer items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              name="publicShowAuthorNames"
-              value="true"
-              defaultChecked={publicShowAuthorNames}
-              className="h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>Show author names</span>
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" name="publicShowAuthorNames" value="true" defaultChecked={publicShowAuthorNames} className={checkbox} />
+            <span className="font-medium text-foreground">Author names</span>
           </label>
-          <label className="flex cursor-pointer items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              name="publicShowAuthorSfuIds"
-              value="true"
-              defaultChecked={publicShowAuthorSfuIds}
-              className="h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>Show author SFU IDs</span>
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" name="publicShowAuthorSfuIds" value="true" defaultChecked={publicShowAuthorSfuIds} className={checkbox} />
+            <span className="font-medium text-foreground">Author SFU IDs</span>
           </label>
         </fieldset>
+      </div>
 
-        {err && (
-          <Alert variant="destructive">
-            <AlertDescription>{err}</AlertDescription>
-          </Alert>
-        )}
+      {err && (
+        <Alert variant="destructive">
+          <AlertDescription>{err}</AlertDescription>
+        </Alert>
+      )}
 
-        <Button type="submit" disabled={pending} variant="secondary" size="sm">
+      <FormActions>
+        {saved && !pending && <span className="text-sm text-success sm:mr-auto">Settings saved.</span>}
+        <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Save settings"}
         </Button>
-      </form>
-    </div>
+      </FormActions>
+    </form>
   );
 }

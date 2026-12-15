@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
+import { safeNextPath } from "@/lib/join-link";
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
@@ -23,7 +24,8 @@ export default auth((req) => {
     return NextResponse.redirect(new URL("/onboarding/sfu-id", req.url));
   }
   if (sfuId && pathname.startsWith("/onboarding")) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+    const next = safeNextPath(req.nextUrl.searchParams.get("next"));
+    return NextResponse.redirect(new URL(next ?? "/dashboard", req.url));
   }
   return NextResponse.next();
 });

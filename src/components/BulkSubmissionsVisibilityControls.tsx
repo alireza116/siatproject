@@ -68,33 +68,13 @@ export function BulkSubmissionsVisibilityControls({ classId, compact }: Props) {
   }
 
   return (
-    <div>
-      <h2 className="text-base font-semibold">All submissions visibility</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Override visibility for every project in this class at once. This sets each
-        submission&apos;s public / class-only flag explicitly (it does not rely on the class
-        default for new submissions).
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          disabled={pending !== null}
-          onClick={() => run("PUBLIC")}
-        >
-          {pending === "PUBLIC" ? "Updating…" : "Make all public"}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={pending !== null}
-          onClick={() => run("PRIVATE")}
-        >
-          {pending === "PRIVATE" ? "Updating…" : "Make all private"}
-        </Button>
-      </div>
+    <div className="flex flex-wrap gap-3">
+      <Button type="button" variant="outline" disabled={pending !== null} onClick={() => run("PUBLIC")}>
+        {pending === "PUBLIC" ? "Updating…" : "Make all public"}
+      </Button>
+      <Button type="button" variant="outline" disabled={pending !== null} onClick={() => run("PRIVATE")}>
+        {pending === "PRIVATE" ? "Updating…" : "Make all class-only"}
+      </Button>
     </div>
   );
 }

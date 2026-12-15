@@ -4,6 +4,7 @@ import { listPublicSubmissionsForClass } from "@/lib/gallery";
 import { getClassById, toLeanClassFull } from "@/lib/firestore/classes";
 import { getRatingStatsBySubmissionIds } from "@/lib/feedback";
 import { GalleryProjectsFilterableList } from "@/components/GalleryProjectsFilterableList";
+import { EmptyState, PageContainer, PageHeader, PageSection } from "@/components/page";
 
 /** Public class gallery without site navigation (opened from shared `/embed/gallery/[classId]` links). */
 export default async function EmbedClassGalleryPage({
@@ -21,28 +22,21 @@ export default async function EmbedClassGalleryPage({
   const ratings = await getRatingStatsBySubmissionIds(items.map((s) => s._id));
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            <Link href="/" className="hover:text-foreground hover:underline">
-              SFU Project Hub
-            </Link>
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{cls.title}</h1>
-          {cls.description && (
-            <p className="mt-1 text-sm text-muted-foreground">{cls.description}</p>
-          )}
-          <p className="mt-2 text-xs text-muted-foreground">Public projects</p>
-        </div>
-      </div>
+    <PageContainer width="wide" className="pt-6 pb-12 sm:pt-8 lg:pt-8">
+      <PageHeader
+        eyebrow={
+          <Link href="/" className="hover:text-foreground hover:underline">
+            SFU Project Hub
+          </Link>
+        }
+        title={cls.title}
+        lead={cls.description}
+      />
 
-      {items.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-border bg-card px-8 py-12 text-center">
-          <p className="text-sm text-muted-foreground">No public submissions yet.</p>
-        </div>
-      ) : (
-        <div className="mt-8">
+      <PageSection first title="Public projects">
+        {items.length === 0 ? (
+          <EmptyState title="No public submissions yet" />
+        ) : (
           <GalleryProjectsFilterableList
             classId={classId}
             galleryBasePath="/embed/gallery"
@@ -70,8 +64,8 @@ export default async function EmbedClassGalleryPage({
               };
             })}
           />
-        </div>
-      )}
-    </div>
+        )}
+      </PageSection>
+    </PageContainer>
   );
 }

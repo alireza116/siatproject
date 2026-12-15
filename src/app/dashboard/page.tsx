@@ -11,11 +11,11 @@ import type { ClassRecord } from "@/lib/firestore/classes";
 import { listEnrollmentsForUser } from "@/lib/firestore/enrollments";
 import { JoinForm } from "@/app/dashboard/join-form";
 import { LeaveClassButton } from "@/app/dashboard/leave-class-button";
+import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { EmptyState, ListRow, PageContainer, PageHeader, PageSection, Panel } from "@/components/page";
 import { getViewAsUserId } from "@/lib/view-as";
-import { appDisplayLabel } from "@/lib/display-name";
 import type { LeanClassFull, LeanEnrollment } from "@/lib/types/lean";
 
 function isTeachingEnrollment(
@@ -31,6 +31,13 @@ function isStudentEnrollment(e: LeanEnrollment, cls: LeanClassFull, userId: stri
   if (cls.ownerId === userId) return false;
   return e.role === "STUDENT";
 }
+
+const ROLE_LABELS: Record<string, string> = {
+  OWNER: "Owner",
+  INSTRUCTOR: "Instructor",
+  ASSISTANT: "Assistant",
+  ADMIN: "Admin",
+};
 
 type TeachingRow = {
   key: string;
@@ -149,116 +156,122 @@ export default async function DashboardPage() {
   const showStudent = learning.length > 0 || !showTeaching;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {viewAsUserId
-              ? `Previewing as student`
-              : `Welcome back, ${appDisplayLabel({
-                  displayName: session.user.displayName,
-                  sfuId: session.user.sfuId,
-                  name: session.user.name,
-                })}`}
-          </p>
-        </div>
-        {isAdmin && (
-          <Link href="/admin" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Admin settings
-          </Link>
-        )}
-      </div>
+    <PageContainer>
+      <PageHeader
+        title={viewAsUserId ? "Student preview" : "Dashboard"}
+        actions={
+          isAdmin ? (
+            <Link href="/classes/new" className={buttonVariants()}>
+              <Plus aria-hidden />
+              New class
+            </Link>
+          ) : undefined
+        }
+      />
 
       {showTeaching && (
-        <section className="mt-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-foreground">Teaching</h2>
-            {isAdmin && (
-              <Link href="/classes/new" className={buttonVariants({ size: "sm" })}>
-                New class
-              </Link>
-            )}
-          </div>
-          <div className={cn("mt-3 overflow-hidden rounded-xl border border-border bg-card", teaching.length === 0 && "")}>
-            {teaching.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-muted-foreground">
-                No classes yet.{" "}
-                {isAdmin && (
-                  <Link href="/classes/new" className="font-medium text-foreground underline underline-offset-4">
-                    Create the first one
+        <PageSection
+          first
+          title="Teaching"
+        >
+          {teaching.length === 0 ? (
+            <EmptyState
+              title="No classes yet"
+              action={
+                isAdmin ? (
+                  <Link href="/classes/new" className={buttonVariants()}>
+                    Create a class
                   </Link>
-                )}
-              </p>
-            ) : (
+                ) : undefined
+              }
+            />
+          ) : (
+            <Panel>
               <ul className="divide-y divide-border">
                 {teaching.map(({ key, cls, roleLabel }) => (
-                  <li key={key} className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
-                    <Link href={`/classes/${cls._id}`} className="min-w-0 flex-1 hover:text-foreground">
-                      <p className="font-medium text-foreground">{cls.title}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        <span className="font-mono">{cls.joinCode}</span>
-                        {" · "}
-                        <Badge variant="secondary" className="text-[10px] py-0">{roleLabel}</Badge>
+                  <ListRow key={key}>
+                    <Link href={`/classes/${cls._id}`} className="group min-w-0 flex-1 space-y-1.5">
+                      <p className="font-heading text-[1.02rem] font-semibold text-foreground group-hover:text-link">
+                        {cls.title}
                       </p>
-                    </Link>
-                    <Link
-                      href={`/classes/${cls._id}/projects`}
-                      className="shrink-0 text-sm font-medium text-foreground underline underline-offset-4"
-                    >
-                      View projects
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      )}
-
-      {showStudent && (
-        <section className={showTeaching ? "mt-12" : "mt-10"}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold text-foreground">Enrolled classes</h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                Classes you&apos;ve joined as a student.
-              </p>
-            </div>
-            <Link href="/my-submissions" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              My submissions
-            </Link>
-          </div>
-          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-card">
-            {learning.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-muted-foreground">
-                You haven&apos;t joined any class yet. Use the form below with a join code from your instructor.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {learning.map(({ e, c }) => (
-                  <li key={e._id} className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
-                    <Link href={`/classes/${c._id}`} className="min-w-0 flex-1 hover:text-foreground">
-                      <p className="font-medium text-foreground">{c.title}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground font-mono">{c.joinCode}</p>
+                      <p className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                        <Badge variant="secondary">{ROLE_LABELS[roleLabel] ?? roleLabel}</Badge>
+                        <span>
+                          Code <span className="font-mono text-foreground">{cls.joinCode}</span>
+                        </span>
+                      </p>
                     </Link>
                     <div className="flex shrink-0 items-center gap-3">
                       <Link
-                        href={`/classes/${c._id}/projects`}
-                        className="text-sm font-medium text-foreground underline underline-offset-4"
+                        href={`/classes/${cls._id}/projects`}
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
                       >
-                        View projects
+                        Projects
                       </Link>
-                      <LeaveClassButton classId={c._id} />
+                      <Link href={`/classes/${cls._id}`} className={buttonVariants({ size: "sm" })}>
+                        Manage
+                      </Link>
                     </div>
-                  </li>
+                  </ListRow>
                 ))}
               </ul>
-            )}
-          </div>
-          <JoinForm />
-        </section>
+            </Panel>
+          )}
+        </PageSection>
       )}
-    </div>
+
+      {showStudent && (
+        <PageSection
+          first={!showTeaching}
+          title="Your classes"
+        >
+          {learning.length === 0 ? (
+            <EmptyState title="No classes yet" />
+          ) : (
+            <Panel>
+              <ul className="divide-y divide-border">
+                {learning.map(({ e, c }) => (
+                  <ListRow key={e._id}>
+                    <Link href={`/classes/${c._id}`} className="group min-w-0 flex-1 space-y-1">
+                      <p className="font-heading text-[1.02rem] font-semibold text-foreground group-hover:text-link">
+                        {c.title}
+                      </p>
+                      {c.description && (
+                        <p className="line-clamp-1 text-sm text-muted-foreground">{c.description}</p>
+                      )}
+                    </Link>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <LeaveClassButton classId={c._id} />
+                      <Link
+                        href={`/classes/${c._id}/projects`}
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                      >
+                        Projects
+                      </Link>
+                      <Link
+                        href={`/classes/${c._id}/submissions/new`}
+                        className={buttonVariants({ size: "sm" })}
+                      >
+                        Submit
+                      </Link>
+                    </div>
+                  </ListRow>
+                ))}
+              </ul>
+            </Panel>
+          )}
+        </PageSection>
+      )}
+
+      <PageSection
+        id="join"
+        title="Join a class"
+        className="scroll-mt-20"
+      >
+        <div className="max-w-xl">
+          <JoinForm />
+        </div>
+      </PageSection>
+    </PageContainer>
   );
 }

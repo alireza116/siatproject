@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 export type CommentRow = {
   id: string;
@@ -147,18 +147,22 @@ export function CommentsBlock({
 
   return (
     <section className={className}>
-      <h2 className="text-base font-semibold">Feedback</h2>
-      <div className="mt-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="font-medium text-foreground">
-            Average rating:{" "}
-            <span className="font-mono">
-              {rating.count > 0 ? rating.average.toFixed(1) : "No ratings"}
-            </span>
-            {rating.count > 0 && (
-              <span className="text-muted-foreground"> ({rating.count})</span>
-            )}
-          </span>
+      <h2 className="text-[1.15rem] leading-snug font-semibold text-foreground">Feedback</h2>
+      <div className="mt-4 border border-border bg-surface-subtle px-4 py-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold tracking-[0.08em] text-faint-foreground uppercase">
+              Average rating
+            </p>
+            <p className="font-medium text-foreground">
+              <span className="font-mono tabular-nums">
+                {rating.count > 0 ? rating.average.toFixed(1) : "No ratings"}
+              </span>
+              {rating.count > 0 && (
+                <span className="text-muted-foreground"> ({rating.count})</span>
+              )}
+            </p>
+          </div>
           {canRate && (
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               Your rating
@@ -166,7 +170,7 @@ export function CommentsBlock({
                 value={rating.userRating ?? 0}
                 disabled={ratingPending}
                 onChange={(e) => handleRating(Number(e.target.value) as 0 | 1 | 2 | 3 | 4 | 5)}
-                className="h-7 rounded border border-input bg-transparent px-2 text-xs"
+                className="h-8 border border-input bg-background px-2 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
               >
                 <option value={0}>Clear</option>
                 <option value={1}>1 ★</option>
@@ -181,14 +185,14 @@ export function CommentsBlock({
       </div>
 
       {!canComment && (
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-6 text-sm text-muted-foreground">
           Comments are disabled for this public project.
         </p>
       )}
 
       {canComment && !hasOwnComment && (
         <form
-          className="mt-4 space-y-3"
+          className="mt-6 space-y-3"
           onSubmit={async (e) => {
             e.preventDefault();
             setPending(true);
@@ -211,109 +215,112 @@ export function CommentsBlock({
               <AlertDescription>{err}</AlertDescription>
             </Alert>
           )}
-          <Button type="submit" disabled={pending} size="sm">
-            {pending ? "Posting…" : "Post comment"}
-          </Button>
+          <div className="flex justify-end">
+            <Button type="submit" disabled={pending} size="sm">
+              {pending ? "Posting…" : "Post comment"}
+            </Button>
+          </div>
         </form>
       )}
 
       {canComment && hasOwnComment && (
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-6 text-sm text-muted-foreground">
           You already posted your one comment for this submission. You can edit it below.
         </p>
       )}
 
       {comments.length > 0 && (
-        <>
-          <Separator className="mt-6" />
-          <ul className="mt-4 space-y-5">
-            {comments.map((c) => {
-              const vs = voteStates.get(c.id) ?? { upvotes: c.upvotes, downvotes: c.downvotes, userVote: c.userVote };
-              return (
-                <li key={c.id}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-sm font-medium text-foreground">{c.userLabel}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(c.createdAt).toLocaleString()}
-                    </span>
-                  </div>
+        <ul className="mt-6 divide-y divide-border border-t border-border">
+          {comments.map((c) => {
+            const vs = voteStates.get(c.id) ?? { upvotes: c.upvotes, downvotes: c.downvotes, userVote: c.userVote };
+            return (
+              <li key={c.id} className="py-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-semibold text-foreground">{c.userLabel}</span>
+                  <span className="text-xs text-faint-foreground">
+                    {new Date(c.createdAt).toLocaleString()}
+                  </span>
+                </div>
 
-                  {editingId === c.id ? (
-                    <div className="mt-2 space-y-2">
-                      <Textarea
-                        value={editBody}
-                        onChange={(e) => setEditBody(e.target.value)}
-                        rows={3}
-                      />
-                      <div className="flex items-center gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={editPending}
-                          onClick={async () => {
-                            setEditPending(true);
-                            const r = await updateCommentAction(c.id, editBody);
-                            setEditPending(false);
-                            if (!r.ok) { alert(r.error); return; }
-                            setEditingId(null);
-                            setEditBody("");
-                            router.refresh();
-                          }}
-                        >
-                          {editPending ? "Saving…" : "Save"}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => { setEditingId(null); setEditBody(""); }}
-                        >
-                          Cancel
-                        </Button>
-                      </div>
+                {editingId === c.id ? (
+                  <div className="mt-3 space-y-3">
+                    <Textarea
+                      value={editBody}
+                      onChange={(e) => setEditBody(e.target.value)}
+                      rows={3}
+                    />
+                    <div className="flex items-center justify-end gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => { setEditingId(null); setEditBody(""); }}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={editPending}
+                        onClick={async () => {
+                          setEditPending(true);
+                          const r = await updateCommentAction(c.id, editBody);
+                          setEditPending(false);
+                          if (!r.ok) { alert(r.error); return; }
+                          setEditingId(null);
+                          setEditBody("");
+                          router.refresh();
+                        }}
+                      >
+                        {editPending ? "Saving…" : "Save"}
+                      </Button>
                     </div>
-                  ) : (
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-foreground/80">{c.body}</p>
-                  )}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap text-foreground/85">{c.body}</p>
+                )}
 
+                {((signedInUserId && c.userId !== signedInUserId) || c.userId === signedInUserId || isInstructor) && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                   {signedInUserId && c.userId !== signedInUserId && (
-                    <div className="mt-2 flex items-center gap-2 text-xs">
+                    <>
                       <button
                         type="button"
-                        className={`rounded border px-2 py-0.5 transition-colors ${
+                        className={cn(
+                          "border px-2 py-0.5 tabular-nums transition-colors",
                           vs.userVote === 1
-                            ? "bg-muted text-foreground"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
+                            ? "border-border-strong bg-surface-muted text-foreground"
+                            : "border-border text-muted-foreground hover:text-foreground",
+                        )}
                         onClick={() => handleVote(c.id, vs.userVote === 1 ? 0 : 1)}
                       >
                         ▲ {vs.upvotes}
                       </button>
                       <button
                         type="button"
-                        className={`rounded border px-2 py-0.5 transition-colors ${
+                        className={cn(
+                          "border px-2 py-0.5 tabular-nums transition-colors",
                           vs.userVote === -1
-                            ? "bg-muted text-foreground"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
+                            ? "border-border-strong bg-surface-muted text-foreground"
+                            : "border-border text-muted-foreground hover:text-foreground",
+                        )}
                         onClick={() => handleVote(c.id, vs.userVote === -1 ? 0 : -1)}
                       >
                         ▼ {vs.downvotes}
                       </button>
-                    </div>
+                    </>
                   )}
-
-                  <div className="mt-1.5 flex items-center gap-3">
-                    {c.userId === signedInUserId && (
-                      <button
-                        type="button"
-                        className="text-xs text-foreground hover:underline"
-                        onClick={() => { setEditingId(c.id); setEditBody(c.body); }}
-                      >
-                        Edit
-                      </button>
-                    )}
-                    {(c.userId === signedInUserId || isInstructor) && (
+                  {(c.userId === signedInUserId || isInstructor) && (
+                    <div className="ml-auto flex items-center gap-4">
+                      {c.userId === signedInUserId && (
+                        <button
+                          type="button"
+                          className="text-xs text-link hover:underline"
+                          onClick={() => { setEditingId(c.id); setEditBody(c.body); }}
+                        >
+                          Edit
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="text-xs text-destructive hover:underline"
@@ -326,17 +333,18 @@ export function CommentsBlock({
                       >
                         Delete
                       </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </>
+                    </div>
+                  )}
+                </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {comments.length === 0 && canComment && (
-        <p className="mt-4 text-sm text-muted-foreground">No comments yet. Be the first!</p>
+        <p className="mt-6 text-sm text-muted-foreground">No comments yet. Be the first!</p>
       )}
     </section>
   );

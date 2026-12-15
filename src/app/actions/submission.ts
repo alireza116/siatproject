@@ -44,8 +44,9 @@ export async function createSubmissionAction(formData: FormData) {
   const description = String(formData.get("description") ?? "").trim() || undefined;
   const projectUrls = parseLines(String(formData.get("projectUrls") ?? ""));
   const youtubeRaw = parseLines(String(formData.get("youtubeUrls") ?? ""));
-  if (!title || !groupName) {
-    return { ok: false as const, error: "Title and group name are required" };
+  // Group name is optional; an empty string is stored when omitted.
+  if (!title) {
+    return { ok: false as const, error: "Title is required" };
   }
   for (const u of projectUrls) {
     if (!isAllowedProjectUrl(u)) {
@@ -187,8 +188,9 @@ export async function updateSubmissionAction(formData: FormData) {
   const vis = String(formData.get("visibility") ?? "");
   const ce = String(formData.get("commentsEnabled") ?? "");
 
-  if (!title || !groupName) {
-    return { ok: false as const, error: "Title and group name are required" };
+  // Group name is optional; an empty string is stored when omitted.
+  if (!title) {
+    return { ok: false as const, error: "Title is required" };
   }
   for (const u of projectUrls) {
     if (!isAllowedProjectUrl(u)) {

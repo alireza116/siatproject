@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { auth } from "@/auth";
 import { SignInCas } from "@/components/SignInCas";
 import { SignInGoogle } from "@/components/SignInGoogle";
+import { PageContainer } from "@/components/page";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Separator } from "@/components/ui/separator";
 
 const SIGN_IN_ERROR_MESSAGES: Record<string, string> = {
   firestore_not_ready:
     "Firestore is not available for this Firebase project. In Firebase Console, open Firestore and create a database (any mode). Confirm your service account JSON matches that same project, then try again.",
 };
+
 
 export default async function HomePage({
   searchParams,
@@ -28,17 +30,14 @@ export default async function HomePage({
   const enableCas = process.env.ENABLE_CAS === "true";
   const enableGoogle = process.env.ENABLE_GOOGLE === "true";
   const googleConfigured =
-    Boolean(process.env.AUTH_GOOGLE_ID?.trim()) &&
-    Boolean(process.env.AUTH_GOOGLE_SECRET?.trim());
+    Boolean(process.env.AUTH_GOOGLE_ID?.trim()) && Boolean(process.env.AUTH_GOOGLE_SECRET?.trim());
 
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4 py-16">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="space-y-1 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">SFU Project Hub</h1>
-          <p className="text-sm text-muted-foreground">
-            Submit projects, watch demos, and leave feedback
-          </p>
+    <PageContainer width="narrow" className="flex min-h-[80svh] max-w-md flex-col justify-center">
+      <div className="space-y-10">
+        <div className="space-y-3">
+          <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.02em]">SFU Project Hub</h1>
+          <p className="text-muted-foreground">Submit projects and review your classmates&apos; work.</p>
         </div>
 
         {sp.error && (
@@ -55,30 +54,25 @@ export default async function HomePage({
           {enableGoogle && !googleConfigured && (
             <Alert>
               <AlertDescription>
-                Google sign-in is enabled but <code className="rounded bg-muted px-1">AUTH_GOOGLE_ID</code> or{" "}
-                <code className="rounded bg-muted px-1">AUTH_GOOGLE_SECRET</code> is missing.
+                Google sign-in is enabled but <code className="inline">AUTH_GOOGLE_ID</code> or{" "}
+                <code className="inline">AUTH_GOOGLE_SECRET</code> is missing.
               </AlertDescription>
             </Alert>
           )}
           {!enableCas && !enableGoogle && (
             <Alert>
               <AlertDescription>
-                No sign-in method is enabled. Set{" "}
-                <code className="rounded bg-muted px-1">ENABLE_CAS=true</code> or{" "}
-                <code className="rounded bg-muted px-1">ENABLE_GOOGLE=true</code>.
+                No sign-in method is enabled. Set <code className="inline">ENABLE_CAS=true</code>.
               </AlertDescription>
             </Alert>
           )}
         </div>
 
-        <Separator />
-
-        <p className="text-center text-sm text-muted-foreground">
-          <Link href="/gallery" className="hover:text-foreground underline underline-offset-4">
-            Browse the public gallery
-          </Link>
-        </p>
+        <Link href="/gallery" className="prose-link inline-flex items-center gap-1.5 text-sm">
+          Public gallery
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
       </div>
-    </div>
+    </PageContainer>
   );
 }

@@ -5,7 +5,7 @@ import { PERMANENT_CLASS_DELETE_PHRASE } from "@/lib/constants/class-deletion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FormActions } from "@/components/page";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 
@@ -73,15 +73,12 @@ export function PermanentClassDeleteForm({ classes }: Props) {
   }
 
   if (classes.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">No classes exist yet.</p>
-    );
+    return <p className="text-sm text-muted-foreground">No classes exist yet.</p>;
   }
 
   return (
-    <form className="space-y-4" onSubmit={onSubmit}>
-      <div className="space-y-2">
-        <Label htmlFor="delete-class-pick">Class to delete</Label>
+    <form className="space-y-7" onSubmit={onSubmit}>
+      <Field label="Class to delete" htmlFor="delete-class-pick">
         <select
           id="delete-class-pick"
           value={classId}
@@ -89,7 +86,7 @@ export function PermanentClassDeleteForm({ classes }: Props) {
             setClassId(e.target.value);
             setErr(null);
           }}
-          className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-9 w-full border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <option value="">Select a class…</option>
           {classes.map((c) => (
@@ -99,59 +96,64 @@ export function PermanentClassDeleteForm({ classes }: Props) {
             </option>
           ))}
         </select>
-      </div>
+      </Field>
 
       {selected && (
-        <div className="rounded-lg border border-border bg-background/80 px-3 py-2 text-xs text-muted-foreground">
+        <div className="space-y-1.5 border border-border bg-background px-5 py-4 text-sm text-muted-foreground">
           <p>
             <span className="font-medium text-foreground">Join code: </span>
             <code className="font-mono text-foreground">{selected.joinCode}</code>
           </p>
-          <p className="mt-1">
+          <p className="text-xs leading-relaxed">
             Enter this join code again below, plus the confirmation phrase. Both are checked on the
             server.
           </p>
         </div>
       )}
 
-      <div className="space-y-2">
-        <Label htmlFor="delete-class-code">Join code (exact match)</Label>
-        <Input
-          id="delete-class-code"
-          value={joinCodeInput}
-          onChange={(e) => setJoinCodeInput(e.target.value)}
-          placeholder="Join code"
-          autoComplete="off"
-          disabled={!selected || pending}
-          className="font-mono"
-        />
+      <div className="grid gap-7 sm:grid-cols-2">
+        <Field label="Join code (exact match)" htmlFor="delete-class-code">
+          <Input
+            id="delete-class-code"
+            value={joinCodeInput}
+            onChange={(e) => setJoinCodeInput(e.target.value)}
+            placeholder="Join code"
+            autoComplete="off"
+            disabled={!selected || pending}
+            className="font-mono"
+          />
+        </Field>
+
+        <Field
+          label="Confirmation phrase"
+          htmlFor="delete-class-phrase"
+          hint={
+            <>
+              Type exactly: <code className="inline">{PERMANENT_CLASS_DELETE_PHRASE}</code>
+            </>
+          }
+        >
+          <Input
+            id="delete-class-phrase"
+            value={phraseInput}
+            onChange={(e) => setPhraseInput(e.target.value)}
+            placeholder={PERMANENT_CLASS_DELETE_PHRASE}
+            autoComplete="off"
+            disabled={!selected || pending}
+            className="font-mono"
+          />
+        </Field>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="delete-class-phrase">Confirmation phrase</Label>
-        <Input
-          id="delete-class-phrase"
-          value={phraseInput}
-          onChange={(e) => setPhraseInput(e.target.value)}
-          placeholder={PERMANENT_CLASS_DELETE_PHRASE}
-          autoComplete="off"
-          disabled={!selected || pending}
-          className="font-mono"
-        />
-        <p className="text-xs text-muted-foreground">
-          Type exactly: <code className="rounded bg-muted px-1">{PERMANENT_CLASS_DELETE_PHRASE}</code>
-        </p>
-      </div>
-
-      <label className="flex cursor-pointer items-start gap-2 text-sm">
+      <label className="flex cursor-pointer items-start gap-3 text-sm">
         <input
           type="checkbox"
           checked={ack}
           onChange={(e) => setAck(e.target.checked)}
           disabled={!selected || pending}
-          className="mt-1 h-4 w-4 rounded border-input accent-foreground"
+          className="mt-0.5 size-4 shrink-0 border-input accent-[var(--primary)]"
         />
-        <span>
+        <span className="text-foreground">
           I understand this permanently deletes the class and all related data. Students and
           instructors will lose access immediately.
         </span>
@@ -163,14 +165,11 @@ export function PermanentClassDeleteForm({ classes }: Props) {
         </Alert>
       )}
 
-      <Button
-        type="submit"
-        variant="destructive"
-        size="sm"
-        disabled={!selected || !ack || pending}
-      >
-        {pending ? "Deleting…" : "Permanently delete class and all data"}
-      </Button>
+      <FormActions className="border-destructive-border">
+        <Button type="submit" variant="destructive" disabled={!selected || !ack || pending}>
+          {pending ? "Deleting…" : "Permanently delete class and all data"}
+        </Button>
+      </FormActions>
     </form>
   );
 }

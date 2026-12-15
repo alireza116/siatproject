@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -18,7 +19,6 @@ export function DeleteSubmissionButton({ submissionId, classId, action }: Props)
     <Button
       type="button"
       variant="destructive"
-      size="sm"
       disabled={pending}
       onClick={async () => {
         if (!confirm("Permanently delete this submission and all its comments?")) return;
@@ -33,6 +33,7 @@ export function DeleteSubmissionButton({ submissionId, classId, action }: Props)
         router.refresh();
       }}
     >
+      <Trash2 aria-hidden />
       {pending ? "Deleting…" : "Delete submission"}
     </Button>
   );

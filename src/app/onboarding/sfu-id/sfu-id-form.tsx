@@ -5,17 +5,17 @@ import { useState } from "react";
 import { updateSfuIdAction } from "@/app/actions/sfu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field } from "@/components/page";
 
-export function SfuIdForm() {
+export function SfuIdForm({ next }: { next?: string | null }) {
   const router = useRouter();
   const [err, setErr] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-8"
       action={async (fd) => {
         setPending(true);
         setErr(null);
@@ -25,20 +25,24 @@ export function SfuIdForm() {
           setErr(r.error);
           return;
         }
-        router.push("/dashboard");
+        router.push(next ?? "/dashboard");
         router.refresh();
       }}
     >
-      <div className="space-y-2">
-        <Label htmlFor="sfuId">SFU ID</Label>
+      <Field
+        label="SFU computing ID"
+        htmlFor="sfuId"
+        hint="Computing ID or 9-digit student number."
+      >
         <Input
           id="sfuId"
           name="sfuId"
           required
           autoComplete="username"
-          placeholder="e.g. jsmith or 123456789"
+          placeholder="jsmith"
+          className="font-mono"
         />
-      </div>
+      </Field>
       {err && (
         <Alert variant="destructive">
           <AlertDescription>{err}</AlertDescription>

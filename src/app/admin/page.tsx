@@ -9,8 +9,7 @@ import { listUsersByIds } from "@/lib/firestore/users";
 import { getBootstrapAdminIds } from "@/lib/admin";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { EmptyState, ListRow, PageContainer, PageHeader, PageSection, Panel } from "@/components/page";
 import { RevokeAdminButton, GrantAdminForm } from "@/app/admin/admin-forms";
 import { SeedControls } from "@/app/admin/seed-controls";
 import { PermanentClassDeleteForm } from "@/app/admin/permanent-class-delete-form";
@@ -67,147 +66,151 @@ export default async function AdminPage() {
     demoStudents.sort((a, b) => (a.sfuId ?? "").localeCompare(b.sfuId ?? ""));
   }
 
+  const deleteClasses = exportClasses.map((c) => ({
+    id: c._id,
+    title: c.title,
+    joinCode: c.joinCode,
+    submissionCount: c.submissionCount,
+  }));
+
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <Link
-        href="/dashboard"
-        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2 mb-2 text-muted-foreground")}
+    <PageContainer>
+      <PageHeader
+        back={{ href: "/dashboard", label: "Dashboard" }}
+        title="Admin"
+      />
+
+      <PageSection
+        first
+        id="demo"
+        title="Demo data"
       >
-        ← Dashboard
-      </Link>
-
-      <h1 className="text-2xl font-semibold tracking-tight">Admin</h1>
-
-      <section className="mt-8 space-y-4">
-        <div>
-          <h2 className="text-base font-semibold">Demo data</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Seed a demo class with students, submissions, and comments for testing.
-          </p>
-        </div>
-
-        {demoClass && (
-          <div className="rounded-xl border border-border bg-card p-4 text-sm">
-            <p className="font-medium text-foreground">{demoClass.title}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Join code:{" "}
-              <code className="font-mono font-medium text-foreground">{demoClass.joinCode}</code>
-              {" · "}
-              <Link
-                href={`/classes/${demoClass._id}`}
-                className="underline underline-offset-4 hover:text-foreground"
-              >
-                Open class
-              </Link>
-            </p>
-          </div>
-        )}
-
-        <SeedControls demoExists={!!demoClass} />
-      </section>
-
-      {demoClass && demoStudents.length > 0 && (
-        <>
-          <Separator className="my-8" />
-          <section className="space-y-4">
-            <div>
-              <h2 className="text-base font-semibold">Student preview</h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                Browse the app exactly as one of the demo students would see it. An amber banner
-                appears while in preview mode — click <strong>Exit preview</strong> to return.
+        {demoClass ? (
+          <div className="flex flex-col gap-4 border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <div className="min-w-0 space-y-1.5">
+              <p className="font-heading text-[1.02rem] font-semibold text-foreground">
+                {demoClass.title}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Join code{" "}
+                <code className="font-mono font-medium text-foreground">{demoClass.joinCode}</code>
+                <span className="mx-2 text-faint-foreground">·</span>
+                Clear it from the danger zone below.
               </p>
             </div>
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
-              <ul className="divide-y divide-border">
-                {demoStudents.map((s) => (
-                  <li key={s._id} className="flex items-center justify-between gap-4 px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-medium">{s.sfuId}</span>
-                      {s.name && (
-                        <span className="text-sm text-muted-foreground">{s.name}</span>
-                      )}
-                    </div>
-                    <a
-                      href={`/admin/preview?userId=${s._id}`}
-                      className={buttonVariants({ variant: "outline", size: "xs" })}
-                    >
-                      Preview as
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        </>
-      )}
+            <Link
+              href={`/classes/${demoClass._id}`}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              Open class
+            </Link>
+          </div>
+        ) : (
+          <EmptyState title="No demo class" action={<SeedControls demoExists={false} />}>
+            Creates a class with the join code{" "}
+            <code className="font-mono text-foreground">{DEMO_JOIN_CODE}</code>, plus sample
+            students, submissions, and comments.
+          </EmptyState>
+        )}
+      </PageSection>
 
-      <Separator className="my-8" />
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-base font-semibold text-destructive">Danger zone</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Permanently remove a class and every related record in the database. Only available to
-            global administrators; all confirmations are verified again on the server before
-            anything is deleted.
-          </p>
-        </div>
-        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4">
-          <PermanentClassDeleteForm
-            classes={exportClasses.map((c) => ({
-              id: c._id,
-              title: c.title,
-              joinCode: c.joinCode,
-              submissionCount: c.submissionCount,
-            }))}
-          />
-        </div>
-      </section>
-
-      <Separator className="my-8" />
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-base font-semibold">Admins</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Admins can create and manage classes. Bootstrap admins (from{" "}
-            <code className="rounded bg-muted px-1 font-mono text-xs">ADMIN_SFU_IDS</code>) are
-            always promoted on login.
-          </p>
-        </div>
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
-          {admins.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-muted-foreground">No admins found.</p>
-          ) : (
+      {demoClass && demoStudents.length > 0 && (
+        <PageSection
+          id="preview"
+          title="Student preview"
+        >
+          <Panel>
             <ul className="divide-y divide-border">
-              {admins.map((a) => (
-                <li key={a.sfuId} className="flex items-center justify-between gap-4 px-4 py-3">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="font-mono text-sm font-medium">{a.sfuId}</span>
-                    {a.name && (
-                      <span className="truncate text-sm text-muted-foreground">{a.name}</span>
-                    )}
-                    {a.bootstrap && (
-                      <Badge variant="secondary" className="shrink-0 text-[10px]">
-                        bootstrap
-                      </Badge>
-                    )}
+              {demoStudents.map((s) => (
+                <ListRow key={s._id}>
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="font-mono text-sm font-medium text-foreground">{s.sfuId}</span>
+                    {s.name && <span className="text-sm text-muted-foreground">{s.name}</span>}
                   </div>
-                  {!a.bootstrap && <RevokeAdminButton sfuId={a.sfuId} />}
-                </li>
+                  <a
+                    href={`/admin/preview?userId=${s._id}`}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    Preview as
+                  </a>
+                </ListRow>
               ))}
             </ul>
-          )}
-        </div>
+          </Panel>
+        </PageSection>
+      )}
 
-        <div className="space-y-2">
-          <h3 className="text-sm font-medium">Grant admin access</h3>
-          <p className="text-sm text-muted-foreground">
-            The user must have signed in at least once first.
-          </p>
-          <GrantAdminForm />
+      <PageSection
+        id="admins"
+        title="Admins"
+      >
+        <div className="space-y-8">
+          {admins.length === 0 ? (
+            <EmptyState title="No admins found" />
+          ) : (
+            <Panel>
+              <ul className="divide-y divide-border">
+                {admins.map((a) => (
+                  <ListRow key={a.sfuId}>
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="font-mono text-sm font-medium text-foreground">{a.sfuId}</span>
+                      {a.name && (
+                        <span className="truncate text-sm text-muted-foreground">{a.name}</span>
+                      )}
+                      {a.bootstrap && (
+                        <Badge variant="secondary" className="shrink-0">
+                          bootstrap
+                        </Badge>
+                      )}
+                    </div>
+                    {!a.bootstrap && <RevokeAdminButton sfuId={a.sfuId} />}
+                  </ListRow>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          <Panel
+            title="Grant admin access"
+          >
+            <div className="p-6">
+              <GrantAdminForm />
+            </div>
+          </Panel>
         </div>
-      </section>
-    </div>
+      </PageSection>
+
+      <PageSection
+        id="danger"
+        title={<span className="text-destructive">Danger zone</span>}
+        description="These actions cannot be undone."
+      >
+        <div className="space-y-8">
+          {demoClass && (
+            <div className="border border-destructive-border bg-destructive-soft">
+              <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+                <div className="min-w-0 space-y-1">
+                  <h3 className="text-[0.95rem] font-semibold text-foreground">Clear demo data</h3>
+                </div>
+                <div className="sm:max-w-sm">
+                  <SeedControls demoExists />
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="border border-destructive-border bg-destructive-soft">
+            <div className="border-b border-destructive-border px-6 py-4">
+              <h3 className="text-[0.95rem] font-semibold text-foreground">
+                Permanently delete a class
+              </h3>
+            </div>
+            <div className="p-6">
+              <PermanentClassDeleteForm classes={deleteClasses} />
+            </div>
+          </div>
+        </div>
+      </PageSection>
+    </PageContainer>
   );
 }

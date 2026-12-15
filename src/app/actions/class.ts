@@ -6,6 +6,7 @@ import { createClass, findClassByJoinCode } from "@/lib/firestore/classes";
 import { createInstructorEnrollment, deleteEnrollment, getEnrollment, upsertStudentEnrollment } from "@/lib/firestore/enrollments";
 import { customAlphabet } from "nanoid";
 import { revalidatePath } from "next/cache";
+import { parseJoinCode } from "@/lib/join-link";
 
 const code = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 8);
 
@@ -40,15 +41,15 @@ export async function joinClassAction(formData: FormData) {
   if (!session?.user?.id || !session.user.sfuId) {
     return { ok: false as const, error: "Complete SFU ID onboarding first" };
   }
-  const joinCode = String(formData.get("joinCode") ?? "")
-    .trim()
-    .toUpperCase();
-  if (!joinCode) {
-    return { ok: false as const, error: "Join code is required" };
+  const raw = String(formData.get("joinCode") ?? "");
+  if (!raw.trim()) {
+    return { ok: false as const, error: "Enter a join code or paste a join link" };
   }
-  const cls = await findClassByJoinCode(joinCode);
+  // Accepts either the bare code or a pasted join link.
+  const joinCode = parseJoinCode(raw);
+  const cls = joinCode ? await findClassByJoinCode(joinCode) : null;
   if (!cls) {
-    return { ok: false as const, error: "Class not found" };
+    return { ok: false as const, error: "No class matches that join code" };
   }
   await upsertStudentEnrollment(cls.id, session.user.id);
   revalidatePath("/dashboard");

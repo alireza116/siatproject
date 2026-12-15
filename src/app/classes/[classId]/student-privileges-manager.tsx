@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type * as React from "react";
 import { useRouter } from "next/navigation";
 import { removeStudentAction } from "@/app/actions/class";
 import {
@@ -9,6 +10,7 @@ import {
   updateStudentEnrollmentPrivilegesAction,
 } from "@/app/actions/enrollment-privileges";
 import { Button } from "@/components/ui/button";
+import { FormActions, Panel } from "@/components/page";
 
 export type StudentRow = {
   userId: string;
@@ -85,126 +87,115 @@ export function StudentPrivilegesManager({ classId, rows }: Props) {
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold">Student submission privileges</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Students can edit their own content and change public/private by default. Deleting is
-            off by default. Revoke or re-grant per student, or use the bulk panel below.
-          </p>
-        </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={resetAllToDefaults}
-          disabled={pending !== null}
-        >
-          {pending === "defaults" ? "Resetting…" : "Reset all to defaults"}
-        </Button>
-      </div>
-
-      <div className="mt-4 rounded-xl border border-border bg-card p-4">
-        <p className="text-sm font-medium text-foreground">Bulk update</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Choose the permissions below, then apply them to the students you&apos;ve selected in the
-          list or to the whole class at once.
-        </p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <label className="flex cursor-pointer items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={bulkEdit}
-              onChange={(e) => setBulkEdit(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>
-              <span className="font-medium text-foreground">Edit content</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Title, abstract, videos, links
-              </span>
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={bulkChangeVis}
-              onChange={(e) => setBulkChangeVis(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>
-              <span className="font-medium text-foreground">Visibility</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Public / private &amp; comment toggle
-              </span>
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={bulkDelete}
-              onChange={(e) => setBulkDelete(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>
-              <span className="font-medium text-foreground">Delete own</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Remove their submission
-              </span>
-            </span>
-          </label>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() => applyBulk("selected")}
-            disabled={pending !== null || selected.size === 0}
-          >
-            {pending === "selected"
-              ? "Applying…"
-              : `Apply to selected${selected.size > 0 ? ` (${selected.size})` : ""}`}
-          </Button>
+    <div className="space-y-8">
+      <div className="border border-border bg-card">
+        <div className="flex flex-col gap-4 border-b border-border bg-surface-subtle px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+          <div className="min-w-0">
+            <h3 className="text-[0.95rem] font-semibold text-foreground">Bulk update</h3>
+          </div>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => applyBulk("all")}
+            className="shrink-0"
+            onClick={resetAllToDefaults}
             disabled={pending !== null}
           >
-            {pending === "all" ? "Applying…" : `Apply to all students (${rows.length})`}
+            {pending === "defaults" ? "Resetting…" : "Reset all to defaults"}
           </Button>
+        </div>
+        <div className="p-6">
+          <div className="grid gap-5 sm:grid-cols-3">
+            <PrivilegeCheckbox
+              label="Edit content"
+              hint="Title, abstract, videos, links"
+              checked={bulkEdit}
+              onChange={(e) => setBulkEdit(e.target.checked)}
+            />
+            <PrivilegeCheckbox
+              label="Visibility"
+              hint={<>Public / private &amp; comment toggle</>}
+              checked={bulkChangeVis}
+              onChange={(e) => setBulkChangeVis(e.target.checked)}
+            />
+            <PrivilegeCheckbox
+              label="Delete own"
+              hint="Remove their submission"
+              checked={bulkDelete}
+              onChange={(e) => setBulkDelete(e.target.checked)}
+            />
+          </div>
+          <FormActions className="mt-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => applyBulk("all")}
+              disabled={pending !== null}
+            >
+              {pending === "all" ? "Applying…" : `Apply to all students (${rows.length})`}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => applyBulk("selected")}
+              disabled={pending !== null || selected.size === 0}
+            >
+              {pending === "selected"
+                ? "Applying…"
+                : `Apply to selected${selected.size > 0 ? ` (${selected.size})` : ""}`}
+            </Button>
+          </FormActions>
         </div>
       </div>
 
-      <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">
-        <li className="flex items-center gap-3 bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={allSelected}
-            onChange={toggleAll}
-            className="h-4 w-4 rounded border-input accent-foreground"
-            aria-label="Select all students"
-          />
-          <span>
-            {selected.size > 0
-              ? `${selected.size} selected`
-              : "Select students to apply bulk changes"}
-          </span>
-        </li>
-        {rows.map((r) => (
-          <StudentRow
-            key={r.userId}
-            classId={classId}
-            row={r}
-            selected={selected.has(r.userId)}
-            onToggle={() => toggle(r.userId)}
-          />
-        ))}
-      </ul>
+      <Panel>
+        <ul className="divide-y divide-border">
+          <li className="flex items-center gap-3 bg-surface-subtle px-5 py-3">
+            <input
+              type="checkbox"
+              checked={allSelected}
+              onChange={toggleAll}
+              className={CHECKBOX}
+              aria-label="Select all students"
+            />
+            <span className="text-xs font-semibold tracking-[0.08em] text-faint-foreground uppercase">
+              {selected.size > 0
+                ? `${selected.size} selected`
+                : "Select students to apply bulk changes"}
+            </span>
+          </li>
+          {rows.map((r) => (
+            <StudentRow
+              key={r.userId}
+              classId={classId}
+              row={r}
+              selected={selected.has(r.userId)}
+              onToggle={() => toggle(r.userId)}
+            />
+          ))}
+        </ul>
+      </Panel>
     </div>
+  );
+}
+
+const CHECKBOX = "mt-0.5 size-4 shrink-0 border-input accent-[var(--primary)]";
+
+function PrivilegeCheckbox({
+  label,
+  hint,
+  ...input
+}: {
+  label: string;
+  hint: React.ReactNode;
+} & Omit<React.ComponentProps<"input">, "type" | "className">) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 text-sm">
+      <input type="checkbox" className={CHECKBOX} {...input} />
+      <span>
+        <span className="font-medium text-foreground">{label}</span>
+        <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
+      </span>
+    </label>
   );
 }
 
@@ -224,16 +215,16 @@ function StudentRow({
   const [removePending, setRemovePending] = useState(false);
 
   return (
-    <li className="flex items-start gap-3 px-4 py-4">
+    <li className="flex items-start gap-4 px-5 py-5">
       <input
         type="checkbox"
         checked={selected}
         onChange={onToggle}
-        className="mt-1 h-4 w-4 shrink-0 rounded border-input accent-foreground"
+        className={CHECKBOX}
         aria-label={`Select ${row.label}`}
       />
       <form
-        className="flex-1 space-y-4"
+        className="min-w-0 flex-1 space-y-5"
         onSubmit={async (e) => {
           e.preventDefault();
           setPending(true);
@@ -249,63 +240,35 @@ function StudentRow({
       >
         <input type="hidden" name="classId" value={classId} />
         <input type="hidden" name="studentUserId" value={row.userId} />
-        <p className="text-sm font-medium text-foreground">{row.label}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="flex cursor-pointer items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="studentCanEditSubmissions"
-              value="on"
-              defaultChecked={row.studentCanEditSubmissions}
-              className="mt-0.5 h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>
-              <span className="font-medium text-foreground">Edit content</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Title, abstract, videos, links
-              </span>
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="studentCanChangeVisibility"
-              value="on"
-              defaultChecked={row.studentCanChangeVisibility}
-              className="mt-0.5 h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>
-              <span className="font-medium text-foreground">Visibility</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Public / private &amp; comment toggle
-              </span>
-            </span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="studentCanDeleteSubmissions"
-              value="on"
-              defaultChecked={row.studentCanDeleteSubmissions}
-              className="mt-0.5 h-4 w-4 rounded border-input accent-foreground"
-            />
-            <span>
-              <span className="font-medium text-foreground">Delete own</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Remove their submission
-              </span>
-            </span>
-          </label>
+        <p className="text-sm leading-5 font-semibold text-foreground">{row.label}</p>
+        <div className="grid gap-5 sm:grid-cols-3">
+          <PrivilegeCheckbox
+            label="Edit content"
+            hint="Title, abstract, videos, links"
+            name="studentCanEditSubmissions"
+            value="on"
+            defaultChecked={row.studentCanEditSubmissions}
+          />
+          <PrivilegeCheckbox
+            label="Visibility"
+            hint={<>Public / private &amp; comment toggle</>}
+            name="studentCanChangeVisibility"
+            value="on"
+            defaultChecked={row.studentCanChangeVisibility}
+          />
+          <PrivilegeCheckbox
+            label="Delete own"
+            hint="Remove their submission"
+            name="studentCanDeleteSubmissions"
+            value="on"
+            defaultChecked={row.studentCanDeleteSubmissions}
+          />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" size="sm" variant="secondary" disabled={pending}>
-            {pending ? "Saving…" : "Save"}
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Button
             type="button"
             size="sm"
-            variant="ghost"
-            className="ml-auto text-xs text-muted-foreground hover:text-destructive"
+            variant="destructive"
             disabled={removePending}
             onClick={async () => {
               if (!confirm(`Remove ${row.label} from this class?`)) return;
@@ -320,6 +283,9 @@ function StudentRow({
             }}
           >
             {removePending ? "Removing…" : "Remove from class"}
+          </Button>
+          <Button type="submit" size="sm" disabled={pending}>
+            {pending ? "Saving…" : "Save changes"}
           </Button>
         </div>
       </form>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { updateDisplayNameAction } from "@/app/actions/account";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FormActions } from "@/components/page";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type Props = {
@@ -21,7 +21,7 @@ export function DisplayNameForm({ initialDisplayName, sfuId }: Props) {
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-8"
       onSubmit={async (e) => {
         e.preventDefault();
         setErr(null);
@@ -37,8 +37,12 @@ export function DisplayNameForm({ initialDisplayName, sfuId }: Props) {
         router.refresh();
       }}
     >
-      <div className="space-y-2">
-        <Label htmlFor="displayName">Display name</Label>
+      <Field
+        label="Display name"
+        htmlFor="displayName"
+        optional
+        hint="Leave empty to show your SFU ID."
+      >
         <Input
           id="displayName"
           name="displayName"
@@ -48,18 +52,17 @@ export function DisplayNameForm({ initialDisplayName, sfuId }: Props) {
           maxLength={80}
           autoComplete="nickname"
         />
-        <p className="text-xs text-muted-foreground">
-          Optional. If you leave this empty, your SFU computing ID is shown where a name is needed.
-        </p>
-      </div>
+      </Field>
       {err && (
         <Alert variant="destructive">
           <AlertDescription>{err}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" size="sm" disabled={pending}>
-        {pending ? "Saving…" : "Save"}
-      </Button>
+      <FormActions>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save display name"}
+        </Button>
+      </FormActions>
     </form>
   );
 }

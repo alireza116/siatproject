@@ -46,7 +46,7 @@ function mapSubmission(id: string, data: FirebaseFirestore.DocumentData): Submis
   return {
     id,
     classId: data.classId,
-    groupName: data.groupName,
+    groupName: typeof data.groupName === "string" ? data.groupName : "",
     title: data.title,
     description: data.description ?? undefined,
     projectUrls: data.projectUrls ?? [],

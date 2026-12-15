@@ -11,6 +11,7 @@ import {
 } from "@/lib/firestore/users";
 import { isValidSfuId, normalizeSfuId } from "@/lib/sfu-id";
 import { isBootstrapAdmin } from "@/lib/admin";
+import { CAS_NEXT_COOKIE, safeNextPath } from "@/lib/join-link";
 
 export async function GET(req: NextRequest) {
   if (process.env.ENABLE_CAS !== "true") {
@@ -67,8 +68,15 @@ export async function GET(req: NextRequest) {
       role: user.role,
     });
 
-    const dest = user.sfuId ? "/dashboard" : "/onboarding/sfu-id";
-    return NextResponse.redirect(new URL(dest, getRequestOrigin(req)));
+    // Return to the page that started sign-in (e.g. a class join link).
+    const next = safeNextPath(req.cookies.get(CAS_NEXT_COOKIE)?.value);
+    const hasSfuId = Boolean(sfuId ?? user.sfuId);
+    const dest = hasSfuId
+      ? (next ?? "/dashboard")
+      : `/onboarding/sfu-id${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+    const res = NextResponse.redirect(new URL(dest, getRequestOrigin(req)));
+    if (next) res.cookies.delete(CAS_NEXT_COOKIE);
+    return res;
   } catch (err: unknown) {
     if (isFirestoreNotProvisionedError(err)) {
       return NextResponse.redirect(casErrorUrl(req, "firestore_not_ready"));

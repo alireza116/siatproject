@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Plus, X } from "lucide-react";
 
 export type MultiInputProps = {
   /** Name of the hidden input that carries the joined value (newline-separated). */
@@ -81,7 +82,7 @@ export function MultiInput({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <ul className="space-y-2">
         {rows.map((value, i) => (
           <li key={i} className="flex items-center gap-2">
@@ -104,24 +105,14 @@ export function MultiInput({
               disabled={rows.length === 1 && !value}
               className="text-muted-foreground hover:text-destructive"
             >
-              <span aria-hidden className="text-base leading-none">
-                ×
-              </span>
+              <X aria-hidden />
             </Button>
           </li>
         ))}
       </ul>
       <div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={addRow}
-          className="text-muted-foreground hover:text-foreground"
-        >
-          <span aria-hidden className="text-base leading-none">
-            +
-          </span>
+        <Button type="button" variant="outline" size="sm" onClick={addRow}>
+          <Plus aria-hidden />
           <span>{addLabel}</span>
         </Button>
       </div>

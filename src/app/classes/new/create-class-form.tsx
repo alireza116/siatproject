@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClassAction } from "@/app/actions/class";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FormActions } from "@/components/page";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -16,7 +17,7 @@ export function CreateClassForm() {
 
   return (
     <form
-      className="mt-6 space-y-4"
+      className="space-y-8"
       onSubmit={async (e) => {
         e.preventDefault();
         setPending(true);
@@ -32,22 +33,25 @@ export function CreateClassForm() {
         router.refresh();
       }}
     >
-      <div className="space-y-2">
-        <Label htmlFor="title">Title</Label>
+      <Field label="Title" htmlFor="title" required>
         <Input id="title" name="title" required placeholder="CMPT 372 — Spring 2025" />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="description">Description <span className="text-muted-foreground font-normal">(optional)</span></Label>
+      </Field>
+      <Field label="Description" htmlFor="description" optional>
         <Textarea id="description" name="description" rows={3} placeholder="Brief description of the class…" />
-      </div>
+      </Field>
       {err && (
         <Alert variant="destructive">
           <AlertDescription>{err}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" disabled={pending} size="lg">
-        {pending ? "Creating…" : "Create class"}
-      </Button>
+      <FormActions>
+        <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
+          Cancel
+        </Link>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Creating…" : "Create class"}
+        </Button>
+      </FormActions>
     </form>
   );
 }

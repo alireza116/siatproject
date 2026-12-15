@@ -13,7 +13,7 @@ export function LeaveClassButton({ classId }: { classId: string }) {
     <Button
       variant="ghost"
       size="sm"
-      className="shrink-0 text-xs text-muted-foreground hover:text-destructive"
+      className="shrink-0 text-muted-foreground hover:text-destructive"
       disabled={pending}
       onClick={async () => {
         if (!confirm("Leave this class? You can rejoin with a join code.")) return;

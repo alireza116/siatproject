@@ -1,12 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listPublicSubmissionsForClass } from "@/lib/gallery";
 import { getClassById, toLeanClassFull } from "@/lib/firestore/classes";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { getRatingStatsBySubmissionIds } from "@/lib/feedback";
 import { GalleryProjectsFilterableList } from "@/components/GalleryProjectsFilterableList";
 import { ShareClassGalleryButton } from "@/components/gallery/ShareClassGalleryButton";
+import { EmptyState, PageContainer, PageHeader, PageSection } from "@/components/page";
 
 export default async function ClassGalleryPage({
   params,
@@ -23,30 +21,21 @@ export default async function ClassGalleryPage({
   const ratings = await getRatingStatsBySubmissionIds(items.map((s) => s._id));
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <Link
-        href="/gallery"
-        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2 mb-2 text-muted-foreground")}
+    <PageContainer width="wide">
+      <PageHeader
+        back={{ href: "/gallery", label: "Gallery" }}
+        title={cls.title}
+        lead={cls.description}
+        actions={<ShareClassGalleryButton classId={classId} />}
+      />
+
+      <PageSection
+        first
+        title="Projects"
       >
-        ← Gallery
-      </Link>
-
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{cls.title}</h1>
-          {cls.description && (
-            <p className="mt-1 text-sm text-muted-foreground">{cls.description}</p>
-          )}
-        </div>
-        <ShareClassGalleryButton classId={classId} />
-      </div>
-
-      {items.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-border bg-card px-8 py-12 text-center">
-          <p className="text-sm text-muted-foreground">No public submissions yet.</p>
-        </div>
-      ) : (
-        <div className="mt-8">
+        {items.length === 0 ? (
+          <EmptyState title="No public submissions yet" />
+        ) : (
           <GalleryProjectsFilterableList
             classId={classId}
             cls={{
@@ -73,8 +62,8 @@ export default async function ClassGalleryPage({
               };
             })}
           />
-        </div>
-      )}
-    </div>
+        )}
+      </PageSection>
+    </PageContainer>
   );
 }

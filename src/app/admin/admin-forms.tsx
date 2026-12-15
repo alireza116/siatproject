@@ -13,11 +13,11 @@ export function RevokeAdminButton({ sfuId }: { sfuId: string }) {
   const [err, setErr] = useState<string | null>(null);
 
   return (
-    <div>
+    <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
       <Button
         type="button"
         variant="destructive"
-        size="xs"
+        size="sm"
         disabled={pending}
         onClick={async () => {
           if (!confirm(`Revoke admin access for ${sfuId}?`)) return;
@@ -36,7 +36,7 @@ export function RevokeAdminButton({ sfuId }: { sfuId: string }) {
       >
         {pending ? "…" : "Revoke"}
       </Button>
-      {err && <p className="mt-1 text-xs text-destructive">{err}</p>}
+      {err && <p className="text-xs text-destructive">{err}</p>}
     </div>
   );
 }
@@ -48,9 +48,9 @@ export function GrantAdminForm() {
   const [success, setSuccess] = useState(false);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <form
-        className="flex gap-2"
+        className="flex flex-col gap-3 sm:flex-row sm:items-end"
         onSubmit={async (e) => {
           e.preventDefault();
           setPending(true);
@@ -68,13 +68,18 @@ export function GrantAdminForm() {
           router.refresh();
         }}
       >
-        <Input
-          type="text"
-          name="sfuId"
-          placeholder="SFU ID (e.g. jsmith)"
-          className="flex-1"
-          required
-        />
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <label htmlFor="grant-admin-sfu-id" className="block text-sm font-medium text-foreground">
+            SFU computing ID
+          </label>
+          <Input
+            id="grant-admin-sfu-id"
+            type="text"
+            name="sfuId"
+            placeholder="SFU ID (e.g. jsmith)"
+            required
+          />
+        </div>
         <Button type="submit" disabled={pending}>
           {pending ? "Granting…" : "Grant"}
         </Button>

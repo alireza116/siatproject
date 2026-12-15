@@ -1,28 +1,28 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { PageContainer, PageHeader } from "@/components/page";
+import { safeNextPath } from "@/lib/join-link";
 import { SfuIdForm } from "./sfu-id-form";
 
-export default async function OnboardingSfuPage() {
+export default async function OnboardingSfuPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
   const session = await auth();
+  const next = safeNextPath((await searchParams).next);
   if (!session?.user?.id) {
     redirect("/");
   }
   if (session.user.sfuId) {
-    redirect("/dashboard");
+    redirect(next ?? "/dashboard");
   }
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4 py-16">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Set your SFU ID</h1>
-          <p className="text-sm text-muted-foreground">
-            Enter your SFU computing ID (e.g.{" "}
-            <code className="rounded bg-muted px-1 font-mono text-xs">jsmith</code>) or
-            9-digit student number. This is shown alongside your submissions.
-          </p>
-        </div>
-        <SfuIdForm />
-      </div>
-    </div>
+    <PageContainer width="narrow" className="max-w-lg">
+      <PageHeader
+        title="Add your SFU ID"
+      />
+      <SfuIdForm next={next} />
+    </PageContainer>
   );
 }

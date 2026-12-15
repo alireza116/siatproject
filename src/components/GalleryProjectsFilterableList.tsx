@@ -57,8 +57,8 @@ export function GalleryProjectsFilterableList({
   }, [rows, query]);
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
+    <div className="space-y-8">
+      <div className="space-y-2.5">
         <Label htmlFor="gallery-projects-search">Search projects</Label>
         <Input
           id="gallery-projects-search"
@@ -77,66 +77,76 @@ export function GalleryProjectsFilterableList({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+        <div className="border border-dashed border-border-strong px-6 py-10 text-sm text-muted-foreground">
           No projects match &ldquo;{query.trim()}&rdquo;. Try fewer or different keywords.
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {filtered.map((s) => (
-            <li key={s._id}>
-              <Link
-                href={`${galleryBasePath}/${classId}/${s._id}`}
-                className="group flex flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card p-3 shadow-sm transition hover:border-foreground/20 hover:shadow sm:flex-row sm:items-stretch sm:p-4"
-              >
-                <div className="relative w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:w-56 md:w-64">
-                  <div className="relative aspect-video">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((s) => {
+            const groupName =
+              cls.publicShowGroupName !== false ? s.groupName?.trim() : undefined;
+            const authorsLine = formatPublicAuthorsLine(
+              s.authorNames,
+              s.authorSfuIds,
+              cls.publicShowAuthorNames !== false,
+              cls.publicShowAuthorSfuIds !== false,
+            );
+            return (
+              <li key={s._id} className="min-w-0">
+                <Link
+                  href={`${galleryBasePath}/${classId}/${s._id}`}
+                  className="group flex h-full flex-col border border-border bg-card transition-colors hover:border-border-strong"
+                >
+                  <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-border bg-surface-muted">
                     {s.firstYoutubeId ? (
                       <Image
                         src={`https://img.youtube.com/vi/${s.firstYoutubeId}/mqdefault.jpg`}
                         alt=""
                         fill
                         className="object-cover"
-                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 224px, 256px"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+                      <div className="flex h-full w-full items-center justify-center text-xs text-faint-foreground">
                         No video
                       </div>
                     )}
                   </div>
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-2 sm:py-1">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="font-medium text-foreground">{s.title}</p>
-                    <Badge variant="secondary" className="text-[10px]">
-                      Public
-                    </Badge>
+                  <div className="flex min-w-0 flex-1 flex-col gap-3 p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="font-heading text-[1.02rem] leading-snug font-semibold text-foreground group-hover:text-link">
+                        {s.title}
+                      </p>
+                      <Badge variant="secondary" className="shrink-0">
+                        Public
+                      </Badge>
+                    </div>
+                    {(groupName || authorsLine) && (
+                      <div className="space-y-1">
+                        {groupName && (
+                          <p className="text-sm font-medium text-foreground">{groupName}</p>
+                        )}
+                        {authorsLine && (
+                          <p className="text-sm text-muted-foreground">{authorsLine}</p>
+                        )}
+                      </div>
+                    )}
+                    {s.description && (
+                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                        {s.description}
+                      </p>
+                    )}
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border pt-4 text-xs text-muted-foreground">
+                      <span className="tabular-nums">Rating: {s.ratingText}</span>
+                      <span className="tabular-nums">
+                        {new Date(s.createdAtIso).toLocaleDateString()}
+                      </span>
+                    </div>
                   </div>
-                  {cls.publicShowGroupName !== false && s.groupName && (
-                    <p className="text-xs text-muted-foreground">{s.groupName}</p>
-                  )}
-                  {(() => {
-                    const authorsLine = formatPublicAuthorsLine(
-                      s.authorNames,
-                      s.authorSfuIds,
-                      cls.publicShowAuthorNames !== false,
-                      cls.publicShowAuthorSfuIds !== false,
-                    );
-                    return authorsLine ? (
-                      <p className="text-xs text-muted-foreground">{authorsLine}</p>
-                    ) : null;
-                  })()}
-                  {s.description && (
-                    <p className="line-clamp-2 text-xs text-muted-foreground">{s.description}</p>
-                  )}
-                  <p className="text-xs text-muted-foreground">Rating: {s.ratingText}</p>
-                  <p className="mt-auto text-xs text-muted-foreground">
-                    {new Date(s.createdAtIso).toLocaleDateString()}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

@@ -26,17 +26,17 @@ export function ShareClassGalleryButton({ classId }: { classId: string }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button type="button" variant="outline" size="sm" onClick={copy} className="gap-1.5">
+    <div className="flex flex-col items-start gap-2 md:items-end">
+      <Button type="button" variant="outline" onClick={copy}>
         {done ? (
-          <Check className="size-3.5 text-emerald-600" aria-hidden />
+          <Check className="text-success" aria-hidden />
         ) : (
-          <Link2 className="size-3.5" aria-hidden />
+          <Link2 aria-hidden />
         )}
         {done ? "Copied link" : "Share public gallery"}
       </Button>
       {err && (
-        <span className="text-xs text-destructive" role="status">
+        <span className="max-w-xs text-xs text-destructive md:text-right" role="status">
           Clipboard unavailable — copy manually: …/embed/gallery/{classId}
         </span>
       )}

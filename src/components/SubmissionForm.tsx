@@ -8,10 +8,10 @@ import {
 } from "@/app/actions/submission";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MultiInput } from "@/components/ui/multi-input";
+import { Field, FormActions } from "@/components/page";
 
 type Mode = "create" | "edit";
 
@@ -51,7 +51,7 @@ export function SubmissionForm({
 
   return (
     <form
-      className="mt-6 space-y-5"
+      className=""
       onSubmit={async (e) => {
         e.preventDefault();
         setPending(true);
@@ -81,118 +81,123 @@ export function SubmissionForm({
         <input type="hidden" name="submissionId" value={submissionId} />
       )}
 
-      <div className="space-y-2">
-        <Label>Title</Label>
-        <Input name="title" required defaultValue={initial?.title} placeholder="My Project" />
-      </div>
+      <div className="space-y-10">
+        <fieldset className="space-y-7">
+          <legend className="mb-6 text-xs font-semibold tracking-[0.08em] text-faint-foreground uppercase">
+            Project
+          </legend>
+          <Field label="Title" htmlFor="sub-title" required>
+            <Input id="sub-title" name="title" required defaultValue={initial?.title} placeholder="My project" />
+          </Field>
+          <Field label="Abstract" htmlFor="sub-description" optional>
+            <Textarea
+              id="sub-description"
+              name="description"
+              rows={5}
+              defaultValue={initial?.description}
+              placeholder="What it does, the problem it solves, and your key decisions…"
+            />
+          </Field>
+        </fieldset>
 
-      <div className="space-y-2">
-        <Label>Group name</Label>
-        <Input name="groupName" required defaultValue={initial?.groupName} placeholder="Team Alpha" />
-      </div>
-
-      <div className="space-y-2">
-        <Label>
-          Group members{" "}
-          <span className="text-muted-foreground font-normal">(optional)</span>
-        </Label>
-        <MultiInput
-          name="coauthorSfuIds"
-          initial={initial?.coauthorSfuIds}
-          placeholder="jsmith"
-          mono
-          addLabel="Add member"
-        />
-        <p className="text-xs text-muted-foreground">
-          SFU computing IDs of other group members. Do not include yourself.
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <Label>Abstract <span className="text-muted-foreground font-normal">(optional)</span></Label>
-        <Textarea
-          name="description"
-          rows={4}
-          defaultValue={initial?.description}
-          placeholder="Briefly describe your project — what it does, the problem it solves, and your key technical decisions…"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label>YouTube URLs or video IDs <span className="text-destructive">*</span></Label>
-        <MultiInput
-          name="youtubeUrls"
-          initial={initial?.youtubeUrls}
-          placeholder="https://www.youtube.com/watch?v=…"
-          mono
-          requireFirst
-          inputMode="url"
-          addLabel="Add video"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label>Project URLs <span className="text-muted-foreground font-normal">(optional)</span></Label>
-        <MultiInput
-          name="projectUrls"
-          initial={initial?.projectUrls}
-          placeholder="https://github.com/…"
-          mono
-          inputMode="url"
-          addLabel="Add link"
-        />
-      </div>
-
-      {showVisibility && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="visibility">Visibility</Label>
-            <select
-              id="visibility"
-              name="visibility"
-              defaultValue={initial?.visibility ?? "PRIVATE"}
-              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <option value="PRIVATE">Private (class only)</option>
-              <option value="PUBLIC">Public (gallery)</option>
-            </select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="commentsEnabled">Comments when public</Label>
-            <select
-              id="commentsEnabled"
-              name="commentsEnabled"
-              defaultValue={initial?.commentsEnabled === false ? "false" : "true"}
-              className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <option value="true">Enabled</option>
-              <option value="false">Disabled</option>
-            </select>
-          </div>
-        </div>
-      )}
-
-      {err && (
-        <Alert variant="destructive">
-          <AlertDescription>{err}</AlertDescription>
-        </Alert>
-      )}
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={pending} size="lg">
-          {pending ? "Saving…" : mode === "create" ? "Create submission" : "Save changes"}
-        </Button>
-        {mode === "edit" && onCancel && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="lg"
-            disabled={pending}
-            onClick={onCancel}
+        <fieldset className="space-y-7 border-t border-border pt-8">
+          <legend className="sr-only">Team</legend>
+          <p className="text-xs font-semibold tracking-[0.08em] text-faint-foreground uppercase">Team</p>
+          <Field
+            label="Group name"
+            htmlFor="sub-group"
+            optional
           >
-            Cancel
-          </Button>
+            <Input id="sub-group" name="groupName" defaultValue={initial?.groupName} placeholder="Team Alpha" />
+          </Field>
+          <Field
+            label="Group members"
+            optional
+            hint="SFU computing IDs. You're added automatically."
+          >
+            <MultiInput
+              name="coauthorSfuIds"
+              initial={initial?.coauthorSfuIds}
+              placeholder="jsmith"
+              mono
+              addLabel="Add member"
+            />
+          </Field>
+        </fieldset>
+
+        <fieldset className="space-y-7 border-t border-border pt-8">
+          <legend className="sr-only">Links</legend>
+          <p className="text-xs font-semibold tracking-[0.08em] text-faint-foreground uppercase">Links</p>
+          <Field label="YouTube videos" required>
+            <MultiInput
+              name="youtubeUrls"
+              initial={initial?.youtubeUrls}
+              placeholder="https://www.youtube.com/watch?v=…"
+              mono
+              requireFirst
+              inputMode="url"
+              addLabel="Add video"
+            />
+          </Field>
+          <Field label="Project links" optional>
+            <MultiInput
+              name="projectUrls"
+              initial={initial?.projectUrls}
+              placeholder="https://github.com/…"
+              mono
+              inputMode="url"
+              addLabel="Add link"
+            />
+          </Field>
+        </fieldset>
+
+        {showVisibility && (
+          <fieldset className="space-y-7 border-t border-border pt-8">
+            <legend className="sr-only">Sharing</legend>
+            <p className="text-xs font-semibold tracking-[0.08em] text-faint-foreground uppercase">Sharing</p>
+            <div className="grid gap-7 sm:grid-cols-2">
+              <Field label="Visibility" htmlFor="visibility">
+                <select
+                  id="visibility"
+                  name="visibility"
+                  defaultValue={initial?.visibility ?? "PRIVATE"}
+                  className="h-9 w-full border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <option value="PRIVATE">Private (class only)</option>
+                  <option value="PUBLIC">Public (gallery)</option>
+                </select>
+              </Field>
+              <Field label="Comments when public" htmlFor="commentsEnabled">
+                <select
+                  id="commentsEnabled"
+                  name="commentsEnabled"
+                  defaultValue={initial?.commentsEnabled === false ? "false" : "true"}
+                  className="h-9 w-full border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <option value="true">Enabled</option>
+                  <option value="false">Disabled</option>
+                </select>
+              </Field>
+            </div>
+          </fieldset>
         )}
+
+        {err && (
+          <Alert variant="destructive">
+            <AlertDescription>{err}</AlertDescription>
+          </Alert>
+        )}
+
+        <FormActions>
+          {mode === "edit" && onCancel && (
+            <Button type="button" variant="ghost" size="lg" disabled={pending} onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+          <Button type="submit" disabled={pending} size="lg">
+            {pending ? "Saving…" : mode === "create" ? "Submit project" : "Save changes"}
+          </Button>
+        </FormActions>
       </div>
     </form>
   );
